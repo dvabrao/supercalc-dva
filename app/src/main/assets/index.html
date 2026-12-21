@@ -171,13 +171,31 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <style>
-#cfg,#ov{position:fixed;inset:0;background:rgba(2,3,10,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
-#cfg.on,#ov.on{display:flex}
-#cfg>div,#ov>div{max-width:560px;max-height:88dvh;overflow:auto;background:#1d2029;border-top:5px solid var(--mg);border-radius:16px;padding:18px;font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;user-select:text}
-#cfg h2,#ov h2{font-family:Orbitron;color:#fff;margin:0 0 4px;font-size:22px}
+#lib,#cfg,#ov{position:fixed;inset:0;background:rgba(2,3,10,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#lib.on,#cfg.on,#ov.on{display:flex}
+#lib>div,#cfg>div,#ov>div{max-width:560px;max-height:88dvh;overflow:auto;background:#1d2029;border-top:5px solid var(--mg);border-radius:16px;padding:18px;font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;user-select:text}
+#lib h2,#cfg h2,#ov h2{font-family:Orbitron;color:#fff;margin:0 0 4px;font-size:22px}
 #cfg h3,#ov h3{font-family:Orbitron;color:var(--mg);font-size:14px;margin:14px 0 4px}
 #ov p,#ov li{margin:4px 0;color:#c9d6f0}
 #ov ul{padding-left:18px;margin:0}
+#lib>div{width:min(560px,100%);display:flex;flex-direction:column;overflow:hidden;height:88dvh}
+#libBody{flex:1;min-height:0;overflow-y:auto}
+#lib .act{display:flex;margin-top:10px}#lib .act button{flex:1;height:44px;border-radius:12px;border:0;font-family:Orbitron;font-weight:800;background:var(--ro);color:#fff}
+#libQ{width:100%;height:44px;border-radius:10px;border:2px solid #3b4253;background:#14161c;color:#fff;font-size:16px;padding:0 12px;margin:8px 0}
+.lcat{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.lcat button{flex:none;height:36px;border-radius:18px;border:2px solid var(--ro);background:#252935;color:#ffb3d4;font-family:Orbitron;font-weight:700;font-size:13px;padding:0 12px}.lcat button.on{background:var(--ro);color:#fff}
+.llist{display:flex;flex-direction:column;gap:6px;margin-top:6px}.llist button{text-align:left;border-radius:10px;border:0;border-left:4px solid var(--ro);background:#252935;color:#fff;padding:8px 10px;font:15px system-ui,sans-serif}
+.llist b{display:block;font-weight:700}.llist span{display:block;color:#ffd166;font-family:'Times New Roman',serif;font-size:17px;font-style:italic}.llist i{font-style:normal;color:#8d97ad;font-size:13px}
+.lback{border:0;background:none;color:#ffb3d4;font:700 15px system-ui;padding:6px 0}
+.lname{color:#fff!important;font-size:18px!important}.lform{font:italic 26px/1.3 'Times New Roman',serif;color:#ffd166;text-align:center;margin:6px 0 4px}
+.lvar{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;margin:8px 0;align-items:center}
+.lvar button{grid-row:1/3;height:44px;border-radius:10px;border:2px solid #3b4253;background:#252935;color:#fff;font:800 18px Orbitron}
+.lvar.unk button{background:var(--ro);border-color:#fff}
+.lvar label{font-size:14px;color:#dfe5f2}.lvar label i{color:#8d97ad;font-style:normal}
+.lvar input{height:40px;border-radius:8px;border:2px solid #3b4253;background:#14161c;color:#fff;font:18px 'Share Tech Mono',monospace;padding:0 10px;min-width:0}
+.lvar.unk input{border-style:dashed}
+#libBody .act button#lcalc{height:48px;border-radius:12px;border:0;flex:1;font-family:Orbitron;font-weight:800;font-size:16px;background:var(--ro);color:#fff}
+.lres{margin-top:10px;font-size:18px;color:#fff;text-align:center}.lres b{color:#9dff3c;font-size:24px}.lres small{color:#8d97ad;font-size:13px}
+#eqvars span.fm{background:var(--ro);color:#fff;border-color:var(--ro);font-family:Orbitron;font-weight:700;font-size:13px}
 #cfg .seg{display:flex;flex-wrap:wrap;gap:6px}#cfg .seg button{flex:1 1 auto;min-width:56px;height:40px;border-radius:10px;border:2px solid #3b4253;background:#252935;color:#dfe5f2;font-family:Orbitron;font-weight:700;font-size:13px;padding:0 8px}
 #cfg .seg button.on{background:var(--mg);border-color:#fff;color:#fff}
 #cfg p.v{color:#8d97ad;font-size:14px}
@@ -202,6 +220,12 @@ button{font:inherit;cursor:pointer}
  .num,.op{font-size:clamp(22px,2.4vw,30px)}
 }
 </style>
+<div id="lib" role="dialog" aria-modal="true"><div>
+ <h2>Fórmulas</h2>
+ <input id="libQ" placeholder="Buscar fórmula (ex.: ohm, área, Torricelli)" autocomplete="off">
+ <div id="libBody"></div>
+ <div class="act"><button id="libx">Fechar</button></div>
+</div></div>
 <div id="cfg" role="dialog" aria-modal="true"><div>
  <h2>Configurações</h2>
  <p class="v" id="cfgVer"></p>
@@ -210,7 +234,7 @@ button{font:inherit;cursor:pointer}
 </div></div>
 <div id="ov" role="dialog" aria-modal="true"><div>
  <h2>Supercalculadora DVA</h2>
- <p>Versão 2.0 · DVABRAO SERVIÇOS LTDA</p>
+ <p>Versão 2.1 · DVABRAO SERVIÇOS LTDA</p>
  <h3>Modos de cálculo</h3>
  <ul>
   <li><b>RPN</b> (tecla RPN/ALG): digite, ENTER, digite e opere. ENTER sem número duplica o valor.</li>
@@ -237,6 +261,8 @@ button{font:inherit;cursor:pointer}
  </ul>
  <h3>Notação científica</h3>
  <ul><li>Para digitar: 1,35 EEX 3 = 1,35 ×10³. EEX ± faz expoente negativo.</li><li>Para mostrar: a tecla FIX passa por AUTO, FIX 0, 2, 4, 6, 9, SCI (1,35 ×10³) e ENG (expoente múltiplo de 3, como 12,5 ×10³).</li></ul>
+ <h3>Fórmulas</h3>
+ <ul><li>Na aba EQ, toque em Fórmulas: mais de 80 fórmulas do ensino médio (cinemática, dinâmica, energia, estática e fluidos, elétrica, ondas e calor, trigonometria, geometria e matemática). Preencha os valores, toque na variável que quer descobrir (?) e em Calcular. O resultado vai para a pilha.</li></ul>
  <h3>Editor de equações (EQ)</h3>
  <ul><li>RAÍZES acha todas as raízes de polinômios em x (1º ao 6º grau), reais e complexas. No 2º grau mostra a, b, c e Δ (Bhaskara). As raízes reais vão para a pilha. Ex.: x² − 5x + 6 → x₁ = 3, x₂ = 2.</li><li>Monte a expressão com x, y, ÷ (vira fração), xⁿ, √ e funções. O visor mostra como no papel e o resultado ao vivo.</li><li>x = e y = (ou toque nos valores no visor) definem x e y; OK vazio usa o nível 1 da pilha.</li><li>CALC (ou ENTER) manda o resultado à pilha. Com =, SOL x (ou ⇧ SOL y) resolve a equação; sem =, acha onde a expressão vale zero.</li><li>◀ ▶ movem o cursor, ▲ ▼ vão ao início e ao fim, ⌫ apaga.</li></ul>
  <h3>Memórias</h3>
@@ -246,7 +272,7 @@ button{font:inherit;cursor:pointer}
 
 <script>
 {
-const $=s=>document.querySelector(s), LS='dva-supercalc-v1', VER='2.0';
+const $=s=>document.querySelector(s), LS='dva-supercalc-v1', VER='2.1';
 const SCI=[['SIN','sin','ASIN','asin'],['COS','cos','ACOS','acos'],['TAN','tan','ATAN','atan'],['LN','ln','eˣ','exp'],['LOG','log','10ˣ','tenx'],['x²','sq','√x','sqrt'],['yˣ','pow','ˣ√y','root'],['1/x','inv','n!','fact'],['π','pi','e','ec'],['⇧','shift']];
 const FIN=[['n','n','12×','x12'],['i','i','12÷','d12'],['PV','pv','CF₀','cf0'],['PMT','pmt','CFⱼ','cfj'],['FV','fv','Nⱼ','nj'],['%T','pctt','NPV','npv'],['Δ%','pctd','IRR','irr'],['%','pct','AMORT','amort'],['END','beg','CLR FIN','clrfin'],['⇧','shift']];
 const STK=[['DEL LIN','sdel'],['LIMPAR','sclr'],['X | XY','scol'],['ŷ','yhat'],['x̂','xhat']];
@@ -544,12 +570,12 @@ const eqP=()=>eqParse(eqTok(eqStr()));
 function eqIns(...ps){S.eqOut='';for(const p of ps){S.eq.p.splice(S.eq.c,0,p);S.eq.c++}}
 function eqFun(P,v){return x=>{const V={...S.vars,[v]:x};return P.r?eqEv(P.l,V)-eqEv(P.r,V):eqEv(P.l,V)}}
 function solveVar(f,x0){
- let x=Number.isFinite(x0)?x0:1;
- for(let k=0;k<80;k++){const fx=f(x);if(!Number.isFinite(fx))break;if(Math.abs(fx)<1e-14)return x;const h=Math.max(1e-7,Math.abs(x)*1e-7),d=(f(x+h)-f(x-h))/(2*h);if(!Number.isFinite(d)||d===0)break;const nx=x-fx/d;if(!Number.isFinite(nx))break;if(Math.abs(nx-x)<1e-15*Math.max(1,Math.abs(x))){x=nx;break}x=nx}
- if(Math.abs(f(x))<1e-9)return x;
+ let x=Number.isFinite(x0)?x0:1;const sc=Math.max(1e-300,Math.abs(f(x))||0,Math.abs(f(0))||0,Math.abs(f(2*x+1))||0);
+ for(let k=0;k<120;k++){const fx=f(x);if(!Number.isFinite(fx))break;if(Math.abs(fx)<1e-14*sc)return x;let d=0;for(const m of[1,1e3,1e6,1e9]){const h=Math.max(1e-7,Math.abs(x)*1e-7)*m;d=(f(x+h)-f(x-h))/(2*h);if(Number.isFinite(d)&&d!==0)break}if(!Number.isFinite(d)||d===0)break;const nx=x-fx/d;if(!Number.isFinite(nx))break;if(Math.abs(nx-x)<1e-15*Math.max(1,Math.abs(x))){x=nx;break}x=nx}
+ if(Math.abs(x)<1e15&&Math.abs(f(x))<1e-9*sc)return x;
  const c=Number.isFinite(x0)?x0:0,pts=[c];for(let k=-6;k<=7;k++){pts.push(c+10**k,c-10**k);for(const m of[2,5])pts.push(c+m*10**k,c-m*10**k)}pts.sort((a,b)=>a-b);
  let best=null;for(let j=0;j<pts.length-1;j++){let a=pts[j],b=pts[j+1],fa=f(a),fb=f(b);if(!Number.isFinite(fa)||!Number.isFinite(fb)||fa*fb>0)continue;
-  for(let q=0;q<200;q++){const m=(a+b)/2,fm=f(m);if(fa*fm<=0){b=m}else{a=m;fa=fm}}const r=(a+b)/2;if(Math.abs(f(r))<1e-6&&(best===null||Math.abs(r-c)<Math.abs(best-c)))best=r}
+  for(let q=0;q<200;q++){const m=(a+b)/2,fm=f(m);if(fa*fm<=0){b=m}else{a=m;fa=fm}}const r=(a+b)/2;if(Math.abs(f(r))<1e-7*sc&&(best===null||Math.abs(r-c)<Math.abs(best-c)))best=r}
  return best===null?NaN:best;
 }
 function eqKey(k){
@@ -617,12 +643,150 @@ function eqRoots(){
 function renderEq(){
  const P=eqP();
  $('#eqp').innerHTML=S.eq.p.length?eqR(P.l)+(P.r?'<b>=</b>'+eqR(P.r):(eqStr().endsWith('=')?'<b>=</b><span class="ho">□</span>':'')):'<span class="ho">digite a expressão</span>';
- $('#eqvars').innerHTML=['x','y'].map(v=>`<span data-ev="${v}" class="${S.eqEdit===v?'on':''}">${v} = ${S.eqEdit===v?(fmtBuf()||'_'):fmtS(S.vars[v])}</span>`).join('');
+ $('#eqvars').innerHTML=['x','y'].map(v=>`<span data-ev="${v}" class="${S.eqEdit===v?'on':''}">${v} = ${S.eqEdit===v?(fmtBuf()||'_'):fmtS(S.vars[v])}</span>`).join('')+'<span class="fm" id="openLib">Fórmulas</span>';
  let r='';if(S.eq.p.length&&P.ok){if(P.r){const a=eqEv(P.l,S.vars),b=eqEv(P.r,S.vars);r=Number.isFinite(a)&&Number.isFinite(b)?`esq ${fmtS(a)} · dir ${fmtS(b)}`:''}else{const v=eqEv(P.l,S.vars);r=Number.isFinite(v)?'= '+fmtS(v):''}}
  if(S.eqOut){$('#eqres').innerHTML=S.eqOut.split('\n').map((t,i)=>`<div class="${i?'rr':'rh'}">${t}</div>`).join('')}else $('#eqres').textContent=r;
  const LIN={'*':'×','/':'÷','.':',','-':'−','sqrt(':'√(','sin(':'sen(','tan(':'tg(','asin(':'arcsen('};
  const p=S.eq.p.map(x=>LIN[x]||x);p.splice(S.eq.c,0,'<span class="cur"></span>');
  const en=$('#entry');en.innerHTML=p.join('');const cu=en.querySelector('.cur');if(cu)en.scrollLeft=cu.offsetLeft-en.clientWidth/2;
+}
+
+/* ---------- biblioteca de fórmulas ---------- */
+// f: expressão que vale 0 quando a fórmula é satisfeita. Ângulos em graus. g = 9,81 m/s².
+const LIB=[
+['Cinemática',[
+ ['Velocidade média','v = Δs / Δt',[['v','velocidade','m/s'],['s','deslocamento Δs','m'],['t','tempo Δt','s']],'v*t-s'],
+ ['Aceleração média','a = Δv / Δt',[['a','aceleração','m/s²'],['dv','variação de velocidade Δv','m/s'],['t','tempo Δt','s']],'a*t-dv'],
+ ['MUV: velocidade','v = v₀ + a·t',[['v','velocidade final','m/s'],['v0','velocidade inicial v₀','m/s'],['a','aceleração','m/s²'],['t','tempo','s']],'v-(v0+a*t)'],
+ ['MUV: posição','s = s₀ + v₀·t + a·t²/2',[['s','posição final','m'],['s0','posição inicial s₀','m'],['v0','velocidade inicial v₀','m/s'],['a','aceleração','m/s²'],['t','tempo','s']],'s-(s0+v0*t+a*t*t/2)'],
+ ['Torricelli','v² = v₀² + 2·a·Δs',[['v','velocidade final','m/s'],['v0','velocidade inicial v₀','m/s'],['a','aceleração','m/s²'],['s','deslocamento Δs','m']],'v*v-(v0*v0+2*a*s)'],
+ ['Queda livre: altura','h = g·t² / 2',[['h','altura','m'],['t','tempo de queda','s'],['g','gravidade','m/s²',9.81]],'h-g*t*t/2'],
+ ['Queda livre: velocidade','v = g·t',[['v','velocidade','m/s'],['t','tempo','s'],['g','gravidade','m/s²',9.81]],'v-g*t'],
+ ['Lançamento: alcance','A = v₀²·sen(2θ) / g',[['A','alcance horizontal','m'],['v0','velocidade inicial v₀','m/s'],['th','ângulo θ','°'],['g','gravidade','m/s²',9.81]],'A*g-v0*v0*sen(2*th)'],
+ ['MCU: velocidade','v = ω·R',[['v','velocidade linear','m/s'],['w','velocidade angular ω','rad/s'],['R','raio','m']],'v-w*R'],
+ ['MCU: período e frequência','f = 1 / T',[['f','frequência','Hz'],['T','período','s']],'f*T-1'],
+ ['Aceleração centrípeta','ac = v² / R',[['ac','aceleração centrípeta','m/s²'],['v','velocidade','m/s'],['R','raio','m']],'ac*R-v*v']]],
+['Dinâmica',[
+ ['2ª lei de Newton','F = m·a',[['F','força resultante','N'],['m','massa','kg'],['a','aceleração','m/s²']],'F-m*a'],
+ ['Peso','P = m·g',[['P','peso','N'],['m','massa','kg'],['g','gravidade','m/s²',9.81]],'P-m*g'],
+ ['Força de atrito','Fat = μ·N',[['Fat','força de atrito','N'],['mu','coeficiente de atrito μ',''],['N','força normal','N']],'Fat-mu*N'],
+ ['Plano inclinado: força paralela','Px = m·g·sen θ',[['Px','componente paralela','N'],['m','massa','kg'],['th','inclinação θ','°'],['g','gravidade','m/s²',9.81]],'Px-m*g*sen(th)'],
+ ['Plano inclinado: normal','N = m·g·cos θ',[['N','força normal','N'],['m','massa','kg'],['th','inclinação θ','°'],['g','gravidade','m/s²',9.81]],'N-m*g*cos(th)'],
+ ['Lei de Hooke','F = k·x',[['F','força elástica','N'],['k','constante da mola','N/m'],['x','deformação','m']],'F-k*x'],
+ ['Força centrípeta','Fc = m·v² / R',[['Fc','força centrípeta','N'],['m','massa','kg'],['v','velocidade','m/s'],['R','raio','m']],'Fc*R-m*v*v'],
+ ['Quantidade de movimento','Q = m·v',[['Q','quantidade de movimento','kg·m/s'],['m','massa','kg'],['v','velocidade','m/s']],'Q-m*v'],
+ ['Impulso','I = F·Δt',[['I','impulso','N·s'],['F','força','N'],['t','tempo Δt','s']],'I-F*t'],
+ ['Gravitação universal','F = G·M·m / d²',[['F','força','N'],['M','massa 1','kg'],['m','massa 2','kg'],['d','distância','m'],['G','constante G','N·m²/kg²',6.674e-11]],'F*d*d-G*M*m']]],
+['Energia',[
+ ['Trabalho','τ = F·d·cos θ',[['W','trabalho τ','J'],['F','força','N'],['d','deslocamento','m'],['th','ângulo θ','°',0]],'W-F*d*cos(th)'],
+ ['Energia cinética','Ec = m·v² / 2',[['Ec','energia cinética','J'],['m','massa','kg'],['v','velocidade','m/s']],'Ec-m*v*v/2'],
+ ['Energia potencial gravitacional','Ep = m·g·h',[['Ep','energia potencial','J'],['m','massa','kg'],['h','altura','m'],['g','gravidade','m/s²',9.81]],'Ep-m*g*h'],
+ ['Energia potencial elástica','Ee = k·x² / 2',[['Ee','energia elástica','J'],['k','constante da mola','N/m'],['x','deformação','m']],'Ee-k*x*x/2'],
+ ['Potência','P = τ / Δt',[['P','potência','W'],['W','trabalho τ','J'],['t','tempo Δt','s']],'P*t-W'],
+ ['Potência e velocidade','P = F·v',[['P','potência','W'],['F','força','N'],['v','velocidade','m/s']],'P-F*v'],
+ ['Rendimento','η = Pútil / Ptotal',[['n','rendimento η (0 a 1)',''],['Pu','potência útil','W'],['Pt','potência total','W']],'n*Pt-Pu'],
+ ['Conservação: queda de altura h','v = √(2·g·h)',[['v','velocidade embaixo','m/s'],['h','altura','m'],['g','gravidade','m/s²',9.81]],'v-Math.sqrt(2*g*h)']]],
+['Estática e fluidos',[
+ ['Momento (torque)','M = F·d',[['M','momento','N·m'],['F','força','N'],['d','braço de alavanca','m']],'M-F*d'],
+ ['Alavanca em equilíbrio','F₁·d₁ = F₂·d₂',[['F1','força 1','N'],['d1','braço 1','m'],['F2','força 2','N'],['d2','braço 2','m']],'F1*d1-F2*d2'],
+ ['Pressão','p = F / A',[['p','pressão','Pa'],['F','força','N'],['A','área','m²']],'p*A-F'],
+ ['Densidade','d = m / V',[['d','densidade','kg/m³'],['m','massa','kg'],['V','volume','m³']],'d*V-m'],
+ ['Pressão hidrostática (Stevin)','p = p₀ + ρ·g·h',[['p','pressão no ponto','Pa'],['p0','pressão na superfície p₀','Pa',101325],['r','densidade do líquido ρ','kg/m³',1000],['h','profundidade','m'],['g','gravidade','m/s²',9.81]],'p-(p0+r*g*h)'],
+ ['Empuxo (Arquimedes)','E = ρ·V·g',[['E','empuxo','N'],['r','densidade do líquido ρ','kg/m³',1000],['V','volume submerso','m³'],['g','gravidade','m/s²',9.81]],'E-r*V*g'],
+ ['Prensa hidráulica (Pascal)','F₁/A₁ = F₂/A₂',[['F1','força 1','N'],['A1','área 1','m²'],['F2','força 2','N'],['A2','área 2','m²']],'F1*A2-F2*A1']]],
+['Elétrica',[
+ ['Lei de Ohm','U = R·i',[['U','tensão','V'],['R','resistência','Ω'],['i','corrente','A']],'U-R*i'],
+ ['Potência elétrica','P = U·i',[['P','potência','W'],['U','tensão','V'],['i','corrente','A']],'P-U*i'],
+ ['Potência (com R e i)','P = R·i²',[['P','potência','W'],['R','resistência','Ω'],['i','corrente','A']],'P-R*i*i'],
+ ['Potência (com U e R)','P = U² / R',[['P','potência','W'],['U','tensão','V'],['R','resistência','Ω']],'P*R-U*U'],
+ ['Energia consumida','E = P·Δt',[['E','energia','kWh'],['P','potência','kW'],['t','tempo','h']],'E-P*t'],
+ ['Carga elétrica','Q = i·Δt',[['Q','carga','C'],['i','corrente','A'],['t','tempo','s']],'Q-i*t'],
+ ['2ª lei de Ohm','R = ρ·L / A',[['R','resistência','Ω'],['r','resistividade ρ','Ω·m'],['L','comprimento','m'],['A','área da seção','m²']],'R*A-r*L'],
+ ['Resistores em série (2)','Req = R₁ + R₂',[['Req','resistência equivalente','Ω'],['R1','R₁','Ω'],['R2','R₂','Ω']],'Req-(R1+R2)'],
+ ['Resistores em paralelo (2)','Req = R₁·R₂ / (R₁ + R₂)',[['Req','resistência equivalente','Ω'],['R1','R₁','Ω'],['R2','R₂','Ω']],'Req*(R1+R2)-R1*R2'],
+ ['Lei de Coulomb','F = k·q₁·q₂ / d²',[['F','força','N'],['q1','carga 1','C'],['q2','carga 2','C'],['d','distância','m'],['k','constante k','N·m²/C²',8.99e9]],'F*d*d-k*q1*q2'],
+ ['Campo elétrico','E = F / q',[['E','campo elétrico','N/C'],['F','força','N'],['q','carga','C']],'E*q-F'],
+ ['Capacitor','Q = C·U',[['Q','carga','C'],['C','capacitância','F'],['U','tensão','V']],'Q-C*U']]],
+['Ondas, óptica e calor',[
+ ['Equação fundamental da onda','v = λ·f',[['v','velocidade','m/s'],['l','comprimento de onda λ','m'],['f','frequência','Hz']],'v-l*f'],
+ ['Lentes e espelhos (Gauss)','1/f = 1/p + 1/p\'',[['f','distância focal','cm'],['p','distância do objeto','cm'],['q','distância da imagem p\'','cm']],'p*q-f*(p+q)'],
+ ['Refração (Snell)','n₁·sen θ₁ = n₂·sen θ₂',[['n1','índice n₁',''],['t1','ângulo θ₁','°'],['n2','índice n₂',''],['t2','ângulo θ₂','°']],'n1*sen(t1)-n2*sen(t2)'],
+ ['Calor sensível','Q = m·c·ΔT',[['Q','calor','cal'],['m','massa','g'],['c','calor específico','cal/g°C',1],['dT','variação de temperatura ΔT','°C']],'Q-m*c*dT'],
+ ['Calor latente','Q = m·L',[['Q','calor','cal'],['m','massa','g'],['L','calor latente','cal/g',80]],'Q-m*L'],
+ ['Dilatação linear','ΔL = L₀·α·ΔT',[['dL','dilatação ΔL','m'],['L0','comprimento inicial L₀','m'],['al','coeficiente α','1/°C'],['dT','variação ΔT','°C']],'dL-L0*al*dT'],
+ ['Celsius ↔ Fahrenheit','F = 1,8·C + 32',[['F','temperatura','°F'],['C','temperatura','°C']],'F-(1.8*C+32)'],
+ ['Gases ideais','p·V = n·R·T',[['p','pressão','atm'],['V','volume','L'],['n','quantidade','mol'],['T','temperatura','K'],['R','constante R','atm·L/mol·K',0.082]],'p*V-n*R*T']]],
+['Trigonometria',[
+ ['Seno (triângulo retângulo)','sen θ = CO / H',[['th','ângulo θ','°'],['CO','cateto oposto',''],['H','hipotenusa','']],'sen(th)*H-CO'],
+ ['Cosseno','cos θ = CA / H',[['th','ângulo θ','°'],['CA','cateto adjacente',''],['H','hipotenusa','']],'cos(th)*H-CA'],
+ ['Tangente','tg θ = CO / CA',[['th','ângulo θ','°'],['CO','cateto oposto',''],['CA','cateto adjacente','']],'tg(th)*CA-CO'],
+ ['Pitágoras','a² = b² + c²',[['a','hipotenusa a',''],['b','cateto b',''],['c','cateto c','']],'a*a-(b*b+c*c)'],
+ ['Lei dos senos','a / sen A = b / sen B',[['a','lado a',''],['A','ângulo A','°'],['b','lado b',''],['B','ângulo B','°']],'a*sen(B)-b*sen(A)'],
+ ['Lei dos cossenos','a² = b² + c² − 2·b·c·cos A',[['a','lado a',''],['b','lado b',''],['c','lado c',''],['A','ângulo A (oposto a a)','°']],'a*a-(b*b+c*c-2*b*c*cos(A))'],
+ ['Área com dois lados e o ângulo','S = a·b·sen θ / 2',[['S','área',''],['a','lado a',''],['b','lado b',''],['th','ângulo entre eles θ','°']],'S-a*b*sen(th)/2'],
+ ['Graus ↔ radianos','rad = graus·π / 180',[['r','ângulo','rad'],['d','ângulo','°']],'r-d*Math.PI/180'],
+ ['Relação fundamental','sen²θ + cos²θ = 1',[['s','sen θ',''],['c','cos θ','']],'s*s+c*c-1']]],
+['Geometria',[
+ ['Círculo: área','A = π·r²',[['A','área',''],['r','raio','']],'A-Math.PI*r*r'],
+ ['Círculo: comprimento','C = 2·π·r',[['C','comprimento',''],['r','raio','']],'C-2*Math.PI*r'],
+ ['Triângulo: área','A = b·h / 2',[['A','área',''],['b','base',''],['h','altura','']],'A-b*h/2'],
+ ['Retângulo: área','A = b·h',[['A','área',''],['b','base',''],['h','altura','']],'A-b*h'],
+ ['Trapézio: área','A = (B + b)·h / 2',[['A','área',''],['B','base maior',''],['b','base menor',''],['h','altura','']],'A-(B+b)*h/2'],
+ ['Cilindro: volume','V = π·r²·h',[['V','volume',''],['r','raio',''],['h','altura','']],'V-Math.PI*r*r*h'],
+ ['Cone: volume','V = π·r²·h / 3',[['V','volume',''],['r','raio',''],['h','altura','']],'V-Math.PI*r*r*h/3'],
+ ['Esfera: volume','V = 4·π·r³ / 3',[['V','volume',''],['r','raio','']],'V-4*Math.PI*r*r*r/3'],
+ ['Esfera: área','A = 4·π·r²',[['A','área',''],['r','raio','']],'A-4*Math.PI*r*r'],
+ ['Paralelepípedo: volume','V = a·b·c',[['V','volume',''],['a','comprimento',''],['b','largura',''],['c','altura','']],'V-a*b*c']]],
+['Matemática',[
+ ['Equação do 2º grau (Δ)','Δ = b² − 4·a·c',[['D','delta Δ',''],['a','a',''],['b','b',''],['c','c','']],'D-(b*b-4*a*c)'],
+ ['Juros simples','J = C·i·t',[['J','juros',''],['C','capital',''],['i','taxa (decimal: 5% = 0,05)',''],['t','tempo','']],'J-C*i*t'],
+ ['Juros compostos','M = C·(1 + i)ᵗ',[['M','montante',''],['C','capital',''],['i','taxa (decimal)',''],['t','tempo','']],'M-C*Math.pow(1+i,t)'],
+ ['PA: termo geral','aₙ = a₁ + (n − 1)·r',[['an','termo aₙ',''],['a1','primeiro termo a₁',''],['n','posição n',''],['r','razão r','']],'an-(a1+(n-1)*r)'],
+ ['PA: soma','Sₙ = (a₁ + aₙ)·n / 2',[['S','soma Sₙ',''],['a1','a₁',''],['an','aₙ',''],['n','número de termos','']],'S-(a1+an)*n/2'],
+ ['PG: termo geral','aₙ = a₁·qⁿ⁻¹',[['an','termo aₙ',''],['a1','a₁',''],['q','razão q',''],['n','posição n','']],'an-a1*Math.pow(q,n-1)'],
+ ['Porcentagem','P = V·p / 100',[['P','parte',''],['V','valor total',''],['p','porcentagem','%']],'P-V*p/100'],
+ ['Regra de três','a / b = c / x',[['a','a',''],['b','b',''],['c','c',''],['x','x','']],'a*x-b*c']]]
+];
+const rad=d=>d*Math.PI/180,sen=d=>Math.sin(rad(d)),cos=d=>Math.cos(rad(d)),tg=d=>Math.tan(rad(d));
+const LF={};
+function libFn(F){const k=F[3];if(!LF[k]){const names=F[2].map(v=>v[0]);LF[k]=new Function('sen','cos','tg',...names,'return '+k)}return LF[k]}
+let libCat=0,libSel=null,libQ='';
+const LV={}; // valores digitados por fórmula
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderLib(){
+ const b=$('#libBody');
+ if(libSel===null){
+  const q=libQ.trim().toLowerCase();
+  const cats=LIB.map(([c],i)=>`<button data-lc="${i}" class="${i===libCat&&!q?'on':''}">${c}</button>`).join('');
+  let items=[];LIB.forEach(([c,fs],ci)=>fs.forEach((f,fi)=>{if(q?(f[0]+' '+f[1]+' '+c).toLowerCase().includes(q):ci===libCat)items.push([ci,fi,f,c])}));
+  $('#lib .lcat')?.remove();$('#libQ').insertAdjacentHTML('afterend',`<div class="lcat">${cats}</div>`);const on=$('.lcat .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+  b.innerHTML=`<div class="llist">${items.map(([ci,fi,f,c])=>`<button data-lf="${ci}.${fi}"><b>${esc(f[0])}</b><span>${esc(f[1])}</span>${q?`<i>${c}</i>`:''}</button>`).join('')||'<p class="v">Nenhuma fórmula encontrada.</p>'}</div>`;
+ }else{
+  const [ci,fi]=libSel,F=LIB[ci][1][fi],key=ci+'.'+fi,st=LV[key]||(LV[key]={vals:{},unk:F[2][0][0],res:''});
+  F[2].forEach(v=>{if(st.vals[v[0]]===undefined&&v[3]!==undefined)st.vals[v[0]]=String(v[3]).replace('.',',')});
+  $('#lib .lcat')?.remove();
+  b.innerHTML=`<button class="lback" id="lback">◀ ${esc(LIB[ci][0])}</button><h3 class="lname">${esc(F[0])}</h3><div class="lform">${esc(F[1])}</div>
+  <p class="v">Preencha os valores e toque na variável que quer descobrir.${F[3].match(/sen|cos|tg/)?' Ângulos em graus.':''}</p>
+  ${F[2].map(([id,lab,un])=>`<div class="lvar${st.unk===id?' unk':''}"><button data-lu="${id}">${st.unk===id?'?':'='}</button><label for="lv_${id}">${esc(lab)}${un?` <i>(${esc(un)})</i>`:''}</label><input id="lv_${id}" data-lv="${id}" inputmode="decimal" autocomplete="off" value="${st.unk===id?'':esc(st.vals[id]||'')}" ${st.unk===id?'disabled placeholder="a calcular"':''}></div>`).join('')}
+  <div class="act"><button id="lcalc">Calcular</button></div><div class="lres" id="lres">${st.res}</div>`;
+ }
+}
+function libCalc(){
+ const [ci,fi]=libSel,F=LIB[ci][1][fi],key=ci+'.'+fi,st=LV[key],fn=libFn(F),vals={};
+ for(const [id,lab] of F[2]){if(id===st.unk)continue;const t=(st.vals[id]||'').trim().replace(/\./g,'').replace(',','.');const v=parseFloat(t);if(!Number.isFinite(v)){st.res=`Falta o valor de: ${esc(lab)}`;return renderLib()}vals[id]=v}
+ const names=F[2].map(v=>v[0]);
+ const f=x=>{const a=names.map(n=>n===st.unk?x:vals[n]);try{return fn(sen,cos,tg,...a)}catch(e){return NaN}};
+ const u=F[2].find(v=>v[0]===st.unk);
+ let r=solveVar(f,/°/.test(u[2])?30:1);
+ if(Number.isFinite(r)&&r<0&&!/°/.test(u[2])){const r2=solveVar(f,Math.abs(r)||1);if(Number.isFinite(r2)&&r2>0)r=r2}
+ if(!Number.isFinite(r)){st.res='Não foi possível calcular com esses valores';return renderLib()}
+ const ang=/°/.test(u[2]);if(ang&&Math.abs(r-Math.round(r))<1e-4)r=Math.round(r);
+ r=clean(r);push(r);
+ // procura outra solução válida (ex.: lançamento a θ e 90°−θ, lei dos cossenos)
+ const alts=[];for(const g of(ang?[90-r,180-r,r+90]:[-r,r*3+1,r/3,r+10])){let a=solveVar(f,g);if(!Number.isFinite(a))continue;if(ang&&Math.abs(a-Math.round(a))<1e-4)a=Math.round(a);a=clean(a);
+  if((ang?a>0&&a<180:a>0)&&Math.abs(a-r)>1e-6*Math.max(1,Math.abs(r))&&!alts.some(b=>Math.abs(b-a)<1e-6*Math.max(1,Math.abs(a))))alts.push(a)}
+ st.res=`${esc(u[1])} = <b>${fmt(r)}</b>${u[2]?' '+esc(u[2]):''}${alts.length?`<br><small>Outra solução possível: ${alts.map(a=>fmt(a)+(u[2]?' '+esc(u[2]):'')).join(' ou ')}</small>`:''}<br><small>Resultado enviado à pilha (nível 1)</small>`;
+ renderLib();render();const lr=$('#lres');if(lr)lr.scrollIntoView({block:'nearest'});
 }
 
 /* ---------- setas (pilha) ---------- */
@@ -770,11 +934,20 @@ document.addEventListener('click',e=>{
 });
 ['sMode:mode','sAng:drg','sFix:fix','sBeg:beg'].forEach(p=>{const [i,k]=p.split(':');$('#'+i).addEventListener('click',()=>{buzz();press(k)})});
 $('#stack').addEventListener('click',e=>{const l=e.target.closest('.lv');if(!l)return;const n=+l.dataset.l;if(n<=S.stack.length){commit();S.sel=S.sel===n?0:n;msg='';render()}});
-$('#eqvars').addEventListener('click',e=>{const t=e.target.closest('[data-ev]');if(t)press('eq'+t.dataset.ev)});
+$('#eqvars').addEventListener('click',e=>{if(e.target.closest('#openLib')){$('#lib').classList.add('on');renderLib();return}const t=e.target.closest('[data-ev]');if(t)press('eq'+t.dataset.ev)});
+$('#lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+ if(b.id==='libx'){$('#lib').classList.remove('on');return}
+ if(b.dataset.lc!==undefined){libCat=+b.dataset.lc;libQ='';$('#libQ').value='';renderLib();return}
+ if(b.dataset.lf){libSel=b.dataset.lf.split('.').map(Number);renderLib();$('#libBody').scrollIntoView();return}
+ if(b.id==='lback'){libSel=null;renderLib();return}
+ if(b.dataset.lu){const st=LV[libSel.join('.')];st.unk=b.dataset.lu;st.res='';renderLib();return}
+ if(b.id==='lcalc'){buzz();libCalc()}
+});
+$('#lib').addEventListener('input',e=>{if(e.target.id==='libQ'){libQ=e.target.value;libSel=null;renderLib();return}const i=e.target.dataset.lv;if(i)LV[libSel.join('.')].vals[i]=e.target.value});
 $('#tab').addEventListener('click',e=>{const t=e.target.closest('td[data-c]');if(!t)return;S.st.r=+t.dataset.r;S.st.c=+t.dataset.c;render()});
 const KM={Enter:'enter','=':'enter',Backspace:'bs',Delete:'drop',Escape:'ce','+':'+','-':'−','*':'×','/':'÷','^':'^',',':'dot','.':'dot','(':'lp',')':'rp',ArrowUp:'up',ArrowDown:'dn',ArrowLeft:'lt',ArrowRight:'rt',e:'eex',E:'eex','%':'pct'};
 addEventListener('keydown',e=>{
- if($('#ov').classList.contains('on')||$('#cfg').classList.contains('on')){if(e.key==='Escape'){$('#ov').classList.remove('on');$('#cfg').classList.remove('on')}return}
+ if(['#ov','#cfg','#lib'].some(i=>$(i).classList.contains('on'))){if(e.key==='Escape')['#ov','#cfg','#lib'].forEach(i=>$(i).classList.remove('on'));return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  let k=/^\d$/.test(e.key)?e.key:KM[e.key];if(S.tab==='eq'&&(e.key==='x'||e.key==='y'))k='eqi_'+e.key;if(S.tab==='eq'&&e.key==='=')k='eqi_=';if(S.tab==='eq'&&(e.key==='e'||e.key==='E'))k='eqi_e';if(!k)return;
  if(k==='^')k='pow';
