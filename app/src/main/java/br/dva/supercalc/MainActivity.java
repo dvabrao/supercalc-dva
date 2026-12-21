@@ -4,6 +4,11 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.os.Build;
 import android.os.Bundle;
+import android.content.Context;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import android.webkit.JavascriptInterface;
 import android.view.Window;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -40,7 +45,9 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true); // guarda pilha, memórias, tabela e equação
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setTextZoom(100);           // ignora o tamanho de fonte do sistema para não quebrar o layout
+        s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false); // som das teclas
+        web.addJavascriptInterface(new Bridge(), "DVA"); // vibração nativa           // ignora o tamanho de fonte do sistema para não quebrar o layout
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -58,12 +65,29 @@ public class MainActivity extends Activity {
         if (b != null) web.restoreState(b); else web.loadUrl(HOST + "index.html");
     }
 
+    /** Ponte JS → Android: vibração curta com intensidade. */
+    private class Bridge {
+        private Vibrator vib;
+        @JavascriptInterface
+        public void vibrate(int ms, int amp) {
+            try {
+                if (vib == null) {
+                    if (Build.VERSION.SDK_INT >= 31) vib = ((VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator();
+                    else vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                }
+                if (vib == null || !vib.hasVibrator()) return;
+                int a = Math.max(1, Math.min(255, amp));
+                vib.vibrate(VibrationEffect.createOneShot(Math.max(5, Math.min(100, ms)), vib.hasAmplitudeControl() ? a : VibrationEffect.DEFAULT_AMPLITUDE));
+            } catch (Exception ignored) { }
+        }
+    }
+
     @Override
     protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
 
     @Override
     public void onBackPressed() {
-        web.evaluateJavascript("(function(){var o=document.getElementById('ov');if(o&&o.classList.contains('on')){o.classList.remove('on');return true}return false})()", r -> {
+        web.evaluateJavascript("(function(){var r=false;['ov','cfg'].forEach(function(i){var o=document.getElementById(i);if(o&&o.classList.contains('on')){o.classList.remove('on');r=true}});return r})()", r -> {
             if ("true".equals(r)) return;
             long now = System.currentTimeMillis();
             if (now - lastBack < 2000) { finish(); return; }
