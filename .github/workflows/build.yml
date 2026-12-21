@@ -1,0 +1,39 @@
+name: Gerar APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: write
+# O APK só é gerado quando a mensagem do envio tem [apk] ou pelo botão "Run workflow" em Actions.
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[apk]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Compilar
+        run: gradle assembleDebug --no-daemon
+      - name: Ler versão e renomear
+        run: |
+          VER=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          echo "VER=$VER" >> $GITHUB_ENV
+          cp app/build/outputs/apk/debug/app-debug.apk "Supercalculadora_DVA-v$VER.apk"
+          cp app/src/main/assets/index.html "Supercalculadora_DVA-v$VER.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Supercalculadora_DVA-v${{ env.VER }}
+          path: Supercalculadora_DVA-v*
+      - name: Publicar versão para baixar no celular
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VER }}
+          name: Supercalculadora DVA ${{ env.VER }}
+          make_latest: true
+          files: |
+            Supercalculadora_DVA-v${{ env.VER }}.apk
+            Supercalculadora_DVA-v${{ env.VER }}.html
