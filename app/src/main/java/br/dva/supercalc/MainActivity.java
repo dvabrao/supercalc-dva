@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        web.evaluateJavascript("(function(){var r=false;['ov','cfg'].forEach(function(i){var o=document.getElementById(i);if(o&&o.classList.contains('on')){o.classList.remove('on');r=true}});return r})()", r -> {
+        web.evaluateJavascript("(function(){var r=false;['ov','cfg','lib','unit','pick'].forEach(function(i){var o=document.getElementById(i);if(o&&o.classList.contains('on')){o.classList.remove('on');r=true}});return r})()", r -> {
             if ("true".equals(r)) return;
             long now = System.currentTimeMillis();
             if (now - lastBack < 2000) { finish(); return; }

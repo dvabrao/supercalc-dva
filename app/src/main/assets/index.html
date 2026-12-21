@@ -50,7 +50,7 @@ button{font:inherit;cursor:pointer}
 .fr>span{padding:0 .15em}.fr>span:first-child{border-bottom:2px solid currentColor}.fr .fr{font-size:.92em}
 #eqp sup{font-size:.62em;vertical-align:.75em}
 .rt{display:inline-flex;align-items:stretch}.rt .rs{font-size:1.1em;line-height:1}.rt .rd{border-top:2px solid currentColor;padding:0 .15em;margin-top:.12em}
-#eqvars{display:flex;gap:10px;justify-content:center;font-size:17px}
+#eqvars{display:flex;gap:6px;justify-content:center;font-size:16px;flex-wrap:wrap}
 #eqvars span{padding:1px 10px;border:1px solid rgba(24,35,15,.4);border-radius:8px;cursor:pointer}
 #eqvars span.on{background:#18230f;color:#d3dfba}
 #eqres .rh{font-size:13px;font-weight:400;color:#3d4a2c;white-space:normal}#eqres .rr{white-space:normal;line-height:1.25}
@@ -74,8 +74,8 @@ button{font:inherit;cursor:pointer}
   </div>
 
 <style>
-#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-#tabs button{height:30px;border-radius:10px;border:2px solid var(--c);background:#1b1e26;color:var(--c);font-weight:700;font-size:13px;letter-spacing:.03em;box-shadow:0 3px 0 #0b0d12}
+#tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#tabs button{height:30px;border-radius:10px;border:2px solid var(--c);background:#1b1e26;color:var(--c);font-weight:700;font-size:13px;letter-spacing:0;font-size:clamp(11px,3vw,13px);box-shadow:0 3px 0 #0b0d12}
 #tabs button.on{background:var(--c);color:var(--t,#fff);border-color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 55%,#000)}
 .k{--c:var(--nm);--t:#fff;position:relative;height:var(--kh);border-radius:12px;padding:0 2px;color:var(--t);font-weight:700;font-size:clamp(13px,3.5vw,17px);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 78%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 82%,#000) 100%);border:0;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 45%,#000),0 6px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .06s,box-shadow .06s;touch-action:manipulation;white-space:nowrap;overflow:hidden}
 .k:active,.k.dn{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 45%,#000),inset 0 2px 6px rgba(0,0,0,.3);filter:brightness(1.12)}
@@ -108,6 +108,7 @@ button{font:inherit;cursor:pointer}
    <button data-t="st" style="--c:var(--lm)">ESTAT</button>
    <button data-t="mem" style="--c:var(--vi)">MEM</button>
    <button data-t="eq" style="--c:var(--ro)">EQ</button>
+   <button data-t="unid" style="--c:#12b39a">UNID</button>
   </nav>
 
 <style>
@@ -171,15 +172,33 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <style>
-#lib,#cfg,#ov{position:fixed;inset:0;background:rgba(2,3,10,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
-#lib.on,#cfg.on,#ov.on{display:flex}
-#lib>div,#cfg>div,#ov>div{max-width:560px;max-height:88dvh;overflow:auto;background:#1d2029;border-top:5px solid var(--mg);border-radius:16px;padding:18px;font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;user-select:text}
-#lib h2,#cfg h2,#ov h2{font-family:Orbitron;color:#fff;margin:0 0 4px;font-size:22px}
+#unit,#pick,#lib,#cfg,#ov{position:fixed;inset:0;background:rgba(2,3,10,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#unit.on,#pick.on,#lib.on,#cfg.on,#ov.on{display:flex}
+#unit>div,#pick>div,#lib>div,#cfg>div,#ov>div{max-width:560px;max-height:88dvh;overflow:auto;background:#1d2029;border-top:5px solid var(--mg);border-radius:16px;padding:18px;font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;user-select:text}
+#unit h2,#pick h2,#lib h2,#cfg h2,#ov h2{font-family:Orbitron;color:#fff;margin:0 0 4px;font-size:22px}
 #cfg h3,#ov h3{font-family:Orbitron;color:var(--mg);font-size:14px;margin:14px 0 4px}
 #ov p,#ov li{margin:4px 0;color:#c9d6f0}
 #ov ul{padding-left:18px;margin:0}
 #lib>div{width:min(560px,100%);display:flex;flex-direction:column;overflow:hidden;height:88dvh}
 #libBody{flex:1;min-height:0;overflow-y:auto}
+#unit>div,#pick>div{width:min(560px,100%);display:flex;flex-direction:column;overflow:hidden;max-height:88dvh}
+#unit>div{height:88dvh}#pickBody{overflow-y:auto;min-height:0}
+#unit .lcat button{border-color:#12b39a;color:#8ff0de}#unit .lcat button.on{background:#12b39a;color:#04201b}
+.urow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}
+.urow input,.urow select{height:48px;border-radius:10px;border:2px solid #12b39a;background:#14161c;color:#fff;font:20px 'Share Tech Mono',monospace;padding:0 10px;min-width:0}
+.urow select{font:16px system-ui,sans-serif}
+.ulist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+.ulist button,.llist button{flex:none}
+.ulist button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:left;border:0;border-left:4px solid #12b39a;border-radius:10px;background:#252935;color:#fff;padding:9px 12px}
+.ulist button b{font:20px 'Share Tech Mono',monospace;color:#9dff3c;overflow-wrap:anywhere}.ulist button span{color:#cfd6e4;font:14px system-ui;text-align:right}
+.ulist button.ucur{background:#1d3a35}
+#unit .act button,#pick .act button{flex:1;height:44px;border-radius:12px;border:0;font-family:Orbitron;font-weight:800;background:#12b39a;color:#04201b}#unit .act,#pick .act{display:flex;margin-top:10px}
+#pick .act button{background:var(--ro);color:#fff}#pick .act button#hclr{background:#3b4253}
+.hx{display:block;font:italic 22px 'Times New Roman',serif;color:#ffd166!important}
+#libBody .act button#lnew,#libBody .act button#nfS{flex:1;height:46px;border-radius:12px;border:0;font-family:Orbitron;font-weight:800;background:var(--ro);color:#fff}
+#libBody .act button.del{flex:1;height:40px;border-radius:12px;border:0;font-family:Orbitron;font-weight:700;background:#5a2330;color:#fff}
+#libBody .act{display:flex;margin-top:10px}
+.lvar label[for^=nf]{grid-column:1/3}.lvar input[id^=nf]{grid-column:1/3;font-family:system-ui;font-size:17px}
 #lib .act{display:flex;margin-top:10px}#lib .act button{flex:1;height:44px;border-radius:12px;border:0;font-family:Orbitron;font-weight:800;background:var(--ro);color:#fff}
 #libQ{width:100%;height:44px;border-radius:10px;border:2px solid #3b4253;background:#14161c;color:#fff;font-size:16px;padding:0 12px;margin:8px 0}
 .lcat{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.lcat button{flex:none;height:36px;border-radius:18px;border:2px solid var(--ro);background:#252935;color:#ffb3d4;font-family:Orbitron;font-weight:700;font-size:13px;padding:0 12px}.lcat button.on{background:var(--ro);color:#fff}
@@ -220,6 +239,19 @@ button{font:inherit;cursor:pointer}
  .num,.op{font-size:clamp(22px,2.4vw,30px)}
 }
 </style>
+<div id="unit" role="dialog" aria-modal="true"><div>
+ <h2>Conversor de unidades</h2>
+ <div class="lcat" id="ucat"></div>
+ <div class="urow"><input id="uval" inputmode="decimal" autocomplete="off" aria-label="Valor"><select id="ufrom" aria-label="Unidade de origem"></select></div>
+ <div id="ulist" class="ulist"></div>
+ <p class="v">Toque num resultado para mandá-lo à pilha.</p>
+ <div class="act"><button id="unitx">Fechar</button></div>
+</div></div>
+<div id="pick" role="dialog" aria-modal="true"><div>
+ <h2 id="pickT"></h2>
+ <div id="pickBody"></div>
+ <div class="act"><button id="pickx">Fechar</button></div>
+</div></div>
 <div id="lib" role="dialog" aria-modal="true"><div>
  <h2>Fórmulas</h2>
  <input id="libQ" placeholder="Buscar fórmula (ex.: ohm, área, Torricelli)" autocomplete="off">
@@ -234,7 +266,7 @@ button{font:inherit;cursor:pointer}
 </div></div>
 <div id="ov" role="dialog" aria-modal="true"><div>
  <h2>Supercalculadora DVA</h2>
- <p>Versão 2.1 · DVABRAO SERVIÇOS LTDA</p>
+ <p>Versão 2.2 · DVABRAO SERVIÇOS LTDA</p>
  <h3>Modos de cálculo</h3>
  <ul>
   <li><b>RPN</b> (tecla RPN/ALG): digite, ENTER, digite e opere. ENTER sem número duplica o valor.</li>
@@ -261,8 +293,10 @@ button{font:inherit;cursor:pointer}
  </ul>
  <h3>Notação científica</h3>
  <ul><li>Para digitar: 1,35 EEX 3 = 1,35 ×10³. EEX ± faz expoente negativo.</li><li>Para mostrar: a tecla FIX passa por AUTO, FIX 0, 2, 4, 6, 9, SCI (1,35 ×10³) e ENG (expoente múltiplo de 3, como 12,5 ×10³).</li></ul>
+ <h3>Conversor de unidades (UNID)</h3>
+ <ul><li>21 categorias: comprimento, área, volume, massa, tempo, velocidade, aceleração, força, pressão, energia, potência, temperatura, ângulo, declividade, vazão, densidade, momento, consumo, frequência, dados e iluminância. Começa com o número do nível 1 da pilha; toque num resultado para mandá-lo à pilha.</li></ul>
  <h3>Fórmulas</h3>
- <ul><li>Na aba EQ, toque em Fórmulas: mais de 80 fórmulas do ensino médio (cinemática, dinâmica, energia, estática e fluidos, elétrica, ondas e calor, trigonometria, geometria e matemática). Preencha os valores, toque na variável que quer descobrir (?) e em Calcular. O resultado vai para a pilha.</li></ul>
+ <ul><li>Em Minhas fórmulas você cria as suas (ex.: V = π*r^2*h) e elas ficam salvas no aparelho. O Histórico (na aba EQ) guarda as últimas 30 equações usadas.</li><li>Na aba EQ, toque em Fórmulas: mais de 80 fórmulas do ensino médio (cinemática, dinâmica, energia, estática e fluidos, elétrica, ondas e calor, trigonometria, geometria e matemática). Preencha os valores, toque na variável que quer descobrir (?) e em Calcular. O resultado vai para a pilha.</li></ul>
  <h3>Editor de equações (EQ)</h3>
  <ul><li>RAÍZES acha todas as raízes de polinômios em x (1º ao 6º grau), reais e complexas. No 2º grau mostra a, b, c e Δ (Bhaskara). As raízes reais vão para a pilha. Ex.: x² − 5x + 6 → x₁ = 3, x₂ = 2.</li><li>Monte a expressão com x, y, ÷ (vira fração), xⁿ, √ e funções. O visor mostra como no papel e o resultado ao vivo.</li><li>x = e y = (ou toque nos valores no visor) definem x e y; OK vazio usa o nível 1 da pilha.</li><li>CALC (ou ENTER) manda o resultado à pilha. Com =, SOL x (ou ⇧ SOL y) resolve a equação; sem =, acha onde a expressão vale zero.</li><li>◀ ▶ movem o cursor, ▲ ▼ vão ao início e ao fim, ⌫ apaga.</li></ul>
  <h3>Memórias</h3>
@@ -272,7 +306,7 @@ button{font:inherit;cursor:pointer}
 
 <script>
 {
-const $=s=>document.querySelector(s), LS='dva-supercalc-v1', VER='2.1';
+const $=s=>document.querySelector(s), LS='dva-supercalc-v1', VER='2.2';
 const SCI=[['SIN','sin','ASIN','asin'],['COS','cos','ACOS','acos'],['TAN','tan','ATAN','atan'],['LN','ln','eˣ','exp'],['LOG','log','10ˣ','tenx'],['x²','sq','√x','sqrt'],['yˣ','pow','ˣ√y','root'],['1/x','inv','n!','fact'],['π','pi','e','ec'],['⇧','shift']];
 const FIN=[['n','n','12×','x12'],['i','i','12÷','d12'],['PV','pv','CF₀','cf0'],['PMT','pmt','CFⱼ','cfj'],['FV','fv','Nⱼ','nj'],['%T','pctt','NPV','npv'],['Δ%','pctd','IRR','irr'],['%','pct','AMORT','amort'],['END','beg','CLR FIN','clrfin'],['⇧','shift']];
 const STK=[['DEL LIN','sdel'],['LIMPAR','sclr'],['X | XY','scol'],['ŷ','yhat'],['x̂','xhat']];
@@ -288,7 +322,7 @@ $('#gMem').innerHTML=MEMA.map(([l,a])=>`<button class="k me" data-ma="${a}">${l}
 $('#mems').innerHTML=Array.from({length:10},(_,i)=>`<button data-m="${i}"><i>M${i+1}</i><span></span></button>`).join('');
 $('#gUt').querySelector('[data-k=clr]').className='k cl';{const c=document.querySelector('#pad [data-k=chs]');c.classList.add('dual');c.dataset.s='abs';c.innerHTML='<small>|x|</small><span>±</span>'}
 
-const S={stack:[],buf:null,exp:null,tok:[],rpn:true,deg:true,fix:-1,mem:Array(10).fill(0),act:'RCL',tab:'sci',fin:{n:0,i:0,pv:0,pmt:0,fv:0,beg:false,cf:[]},st:{rows:[{x:null,y:null}],r:0,c:0,one:true},sel:0,last:'',eq:{p:[],c:0},vars:{x:0,y:0},eqEdit:null,lastx:0,fixPrev:-1,cfg:{sober:false,vib:1,snd:false,mixed:true}};
+const S={stack:[],buf:null,exp:null,tok:[],rpn:true,deg:true,fix:-1,mem:Array(10).fill(0),act:'RCL',tab:'sci',fin:{n:0,i:0,pv:0,pmt:0,fv:0,beg:false,cf:[]},st:{rows:[{x:null,y:null}],r:0,c:0,one:true},sel:0,last:'',eq:{p:[],c:0},vars:{x:0,y:0},eqEdit:null,lastx:0,fixPrev:-1,myf:[],hist:[],uc:{cat:0,from:2},cfg:{sober:false,vib:1,snd:false,mixed:true}};
 let msg='',fresh=false,undo=[],shift=false;
 const OPS=['+','−','×','÷','^','√'];
 const FIXES=[-1,0,2,4,6,9,100,101,102];
@@ -593,13 +627,13 @@ function eqKey(k){
   case'eex':eqIns('*','1','0','^');return true;
   case'bs':S.eqOut='';if(S.eq.c>0){S.eq.p.splice(S.eq.c-1,1);S.eq.c--}return true;
   case'ce':case'eqclr':S.eq={p:[],c:0};S.eqOut='';return true;
-  case'eqroots':return eqRoots();
+  case'eqroots':{const r=eqRoots();if(S.eqOut)addHist();return r}
   case'lt':S.eq.c=Math.max(0,S.eq.c-1);return true;
   case'rt':S.eq.c=Math.min(S.eq.p.length,S.eq.c+1);return true;
   case'up':S.eq.c=0;return true;case'dn':S.eq.c=S.eq.p.length;return true;
   case'eqx':case'eqy':clrE();S.eqEdit=k.slice(2);msg='Digite o valor de '+S.eqEdit+' e OK (OK vazio usa o nível 1)';return true;
-  case'enter':case'ok':case'eqcalc':{const P=eqP();if(!S.eq.p.length)return true;if(P.r)return err('Equação com =: use SOL x ou ⇧ SOL y');const v=eqEv(P.l,S.vars);if(!P.ok||!Number.isFinite(v))return err('Expressão incompleta ou inválida');push(v);msg='Resultado enviado à pilha';return true}
-  case'eqsx':case'eqsy':{const P=eqP(),v=k.slice(3);if(!S.eq.p.length)return true;if(!P.ok)return err('Expressão incompleta');const r=solveVar(eqFun(P,v),S.vars[v]);if(!Number.isFinite(r))return err('Sem solução perto de '+v+' = '+fmt(S.vars[v]));S.vars[v]=clean(r);push(r);msg=v+' = '+fmt(r)+(P.r?'':' (raiz: expressão = 0)');return true}
+  case'enter':case'ok':case'eqcalc':{const P=eqP();if(!S.eq.p.length)return true;if(P.r)return err('Equação com =: use SOL x ou ⇧ SOL y');const v=eqEv(P.l,S.vars);if(!P.ok||!Number.isFinite(v))return err('Expressão incompleta ou inválida');push(v);addHist();msg='Resultado enviado à pilha';return true}
+  case'eqsx':case'eqsy':{const P=eqP(),v=k.slice(3);if(!S.eq.p.length)return true;if(!P.ok)return err('Expressão incompleta');const r=solveVar(eqFun(P,v),S.vars[v]);if(!Number.isFinite(r))return err('Sem solução perto de '+v+' = '+fmt(S.vars[v]));S.vars[v]=clean(r);push(r);addHist();msg=v+' = '+fmt(r)+(P.r?'':' (raiz: expressão = 0)');return true}
  }
  return false;
 }
@@ -643,7 +677,7 @@ function eqRoots(){
 function renderEq(){
  const P=eqP();
  $('#eqp').innerHTML=S.eq.p.length?eqR(P.l)+(P.r?'<b>=</b>'+eqR(P.r):(eqStr().endsWith('=')?'<b>=</b><span class="ho">□</span>':'')):'<span class="ho">digite a expressão</span>';
- $('#eqvars').innerHTML=['x','y'].map(v=>`<span data-ev="${v}" class="${S.eqEdit===v?'on':''}">${v} = ${S.eqEdit===v?(fmtBuf()||'_'):fmtS(S.vars[v])}</span>`).join('')+'<span class="fm" id="openLib">Fórmulas</span>';
+ $('#eqvars').innerHTML=['x','y'].map(v=>`<span data-ev="${v}" class="${S.eqEdit===v?'on':''}">${v} = ${S.eqEdit===v?(fmtBuf()||'_'):fmtS(S.vars[v])}</span>`).join('')+'<span class="fm" id="openLib">Fórmulas</span><span class="fm" id="openHist">Histórico</span>';
  let r='';if(S.eq.p.length&&P.ok){if(P.r){const a=eqEv(P.l,S.vars),b=eqEv(P.r,S.vars);r=Number.isFinite(a)&&Number.isFinite(b)?`esq ${fmtS(a)} · dir ${fmtS(b)}`:''}else{const v=eqEv(P.l,S.vars);r=Number.isFinite(v)?'= '+fmtS(v):''}}
  if(S.eqOut){$('#eqres').innerHTML=S.eqOut.split('\n').map((t,i)=>`<div class="${i?'rr':'rh'}">${t}</div>`).join('')}else $('#eqres').textContent=r;
  const LIN={'*':'×','/':'÷','.':',','-':'−','sqrt(':'√(','sin(':'sen(','tan(':'tg(','asin(':'arcsen('};
@@ -750,29 +784,37 @@ const LIB=[
 const rad=d=>d*Math.PI/180,sen=d=>Math.sin(rad(d)),cos=d=>Math.cos(rad(d)),tg=d=>Math.tan(rad(d));
 const LF={};
 function libFn(F){const k=F[3];if(!LF[k]){const names=F[2].map(v=>v[0]);LF[k]=new Function('sen','cos','tg',...names,'return '+k)}return LF[k]}
-let libCat=0,libSel=null,libQ='';
+let libCat=1,libSel=null,libQ='',delArm=false;
+const libAll=()=>[['Minhas fórmulas',myEntries()],...LIB];
+const lkey=F=>F[1]+'|'+F[3];
 const LV={}; // valores digitados por fórmula
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderLib(){
  const b=$('#libBody');
  if(libSel===null){
   const q=libQ.trim().toLowerCase();
-  const cats=LIB.map(([c],i)=>`<button data-lc="${i}" class="${i===libCat&&!q?'on':''}">${c}</button>`).join('');
-  let items=[];LIB.forEach(([c,fs],ci)=>fs.forEach((f,fi)=>{if(q?(f[0]+' '+f[1]+' '+c).toLowerCase().includes(q):ci===libCat)items.push([ci,fi,f,c])}));
+  const ALL=libAll();const cats=ALL.map(([c],i)=>`<button data-lc="${i}" class="${i===libCat&&!q?'on':''}">${c}</button>`).join('');
+  let items=[];ALL.forEach(([c,fs],ci)=>fs.forEach((f,fi)=>{if(q?(f[0]+' '+f[1]+' '+c).toLowerCase().includes(q):ci===libCat)items.push([ci,fi,f,c])}));
   $('#lib .lcat')?.remove();$('#libQ').insertAdjacentHTML('afterend',`<div class="lcat">${cats}</div>`);const on=$('.lcat .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
-  b.innerHTML=`<div class="llist">${items.map(([ci,fi,f,c])=>`<button data-lf="${ci}.${fi}"><b>${esc(f[0])}</b><span>${esc(f[1])}</span>${q?`<i>${c}</i>`:''}</button>`).join('')||'<p class="v">Nenhuma fórmula encontrada.</p>'}</div>`;
+  b.innerHTML=`<div class="llist">${items.map(([ci,fi,f,c])=>`<button data-lf="${ci}.${fi}"><b>${esc(f[0])}</b><span>${esc(f[1])}</span>${q?`<i>${c}</i>`:''}</button>`).join('')||(libCat===0&&!q?'':'<p class="v">Nenhuma fórmula encontrada.</p>')}</div>${libCat===0&&!q?'<div class="act"><button id="lnew">+ Nova fórmula</button></div><p class="v">Escreva com sinal de igual e as variáveis que quiser, ex.: V = π*r^2*h ou Q = 0,2785*C*i*A. Use sen, cos, tg (graus), raiz, ln, log.</p>':''}`;
+ }else if(libSel==='new'){
+  $('#lib .lcat')?.remove();
+  b.innerHTML=`<button class="lback" id="lback">◀ Minhas fórmulas</button><h3 class="lname">Nova fórmula</h3>
+  <div class="lvar"><label for="nfN">Nome</label><input id="nfN" autocomplete="off" placeholder="Ex.: Vazão pelo método racional"></div>
+  <div class="lvar"><label for="nfT">Fórmula</label><input id="nfT" autocomplete="off" placeholder="Ex.: Q = 0,2785*C*i*A"></div>
+  <div class="act"><button id="nfS">Salvar</button></div><div class="lres" id="nfE"></div>`;
  }else{
-  const [ci,fi]=libSel,F=LIB[ci][1][fi],key=ci+'.'+fi,st=LV[key]||(LV[key]={vals:{},unk:F[2][0][0],res:''});
+  const [ci,fi]=libSel,F=libAll()[ci][1][fi],key=lkey(F),st=LV[key]||(LV[key]={vals:{},unk:F[2][0][0],res:''});
   F[2].forEach(v=>{if(st.vals[v[0]]===undefined&&v[3]!==undefined)st.vals[v[0]]=String(v[3]).replace('.',',')});
   $('#lib .lcat')?.remove();
-  b.innerHTML=`<button class="lback" id="lback">◀ ${esc(LIB[ci][0])}</button><h3 class="lname">${esc(F[0])}</h3><div class="lform">${esc(F[1])}</div>
+  b.innerHTML=`<button class="lback" id="lback">◀ ${esc(libAll()[ci][0])}</button><h3 class="lname">${esc(F[0])}</h3><div class="lform">${esc(F[1])}</div>
   <p class="v">Preencha os valores e toque na variável que quer descobrir.${F[3].match(/sen|cos|tg/)?' Ângulos em graus.':''}</p>
   ${F[2].map(([id,lab,un])=>`<div class="lvar${st.unk===id?' unk':''}"><button data-lu="${id}">${st.unk===id?'?':'='}</button><label for="lv_${id}">${esc(lab)}${un?` <i>(${esc(un)})</i>`:''}</label><input id="lv_${id}" data-lv="${id}" inputmode="decimal" autocomplete="off" value="${st.unk===id?'':esc(st.vals[id]||'')}" ${st.unk===id?'disabled placeholder="a calcular"':''}></div>`).join('')}
-  <div class="act"><button id="lcalc">Calcular</button></div><div class="lres" id="lres">${st.res}</div>`;
+  <div class="act"><button id="lcalc">Calcular</button></div><div class="lres" id="lres">${st.res}</div>${ci===0?`<div class="act"><button id="ldel" class="del">${delArm?'Toque de novo para excluir':'Excluir fórmula'}</button></div>`:''}`;
  }
 }
 function libCalc(){
- const [ci,fi]=libSel,F=LIB[ci][1][fi],key=ci+'.'+fi,st=LV[key],fn=libFn(F),vals={};
+ const [ci,fi]=libSel,F=libAll()[ci][1][fi],key=lkey(F),st=LV[key],fn=libFn(F),vals={};
  for(const [id,lab] of F[2]){if(id===st.unk)continue;const t=(st.vals[id]||'').trim().replace(/\./g,'').replace(',','.');const v=parseFloat(t);if(!Number.isFinite(v)){st.res=`Falta o valor de: ${esc(lab)}`;return renderLib()}vals[id]=v}
  const names=F[2].map(v=>v[0]);
  const f=x=>{const a=names.map(n=>n===st.unk?x:vals[n]);try{return fn(sen,cos,tg,...a)}catch(e){return NaN}};
@@ -787,6 +829,79 @@ function libCalc(){
   if((ang?a>0&&a<180:a>0)&&Math.abs(a-r)>1e-6*Math.max(1,Math.abs(r))&&!alts.some(b=>Math.abs(b-a)<1e-6*Math.max(1,Math.abs(a))))alts.push(a)}
  st.res=`${esc(u[1])} = <b>${fmt(r)}</b>${u[2]?' '+esc(u[2]):''}${alts.length?`<br><small>Outra solução possível: ${alts.map(a=>fmt(a)+(u[2]?' '+esc(u[2]):'')).join(' ou ')}</small>`:''}<br><small>Resultado enviado à pilha (nível 1)</small>`;
  renderLib();render();const lr=$('#lres');if(lr)lr.scrollIntoView({block:'nearest'});
+}
+
+/* ---------- conversor de unidades ---------- */
+const UN=[
+['Comprimento',[['mm',1e-3],['cm',1e-2],['m',1],['km',1e3],['µm',1e-6],['pol (in)',0.0254],['pé (ft)',0.3048],['jarda',0.9144],['milha',1609.344],['milha náutica',1852],['estaca (20 m)',20],['braça',2.2]]],
+['Área',[['mm²',1e-6],['cm²',1e-4],['m²',1],['km²',1e6],['hectare',1e4],['alqueire paulista',24200],['alqueire mineiro',48400],['pol²',6.4516e-4],['pé²',0.09290304],['acre',4046.8564224]]],
+['Volume',[['mL',1e-6],['L',1e-3],['m³',1],['cm³',1e-6],['dm³',1e-3],['galão (EUA)',3.785411784e-3],['galão (RU)',4.54609e-3],['pé³',0.028316846592],['pol³',1.6387064e-5],['barril de petróleo',0.158987294928],['xícara (240 mL)',2.4e-4],['colher de sopa (15 mL)',1.5e-5]]],
+['Massa',[['mg',1e-6],['g',1e-3],['kg',1],['tonelada',1e3],['arroba',15],['libra (lb)',0.45359237],['onça (oz)',0.028349523125],['quilate',2e-4]]],
+['Tempo',[['ms',1e-3],['s',1],['min',60],['h',3600],['dia',86400],['semana',604800],['mês (30 dias)',2592000],['ano (365 dias)',31536000]]],
+['Velocidade',[['m/s',1],['km/h',1/3.6],['mph',0.44704],['nó',1852/3600],['pé/s',0.3048],['m/min',1/60]]],
+['Aceleração',[['m/s²',1],['g (gravidade)',9.80665],['cm/s²',0.01],['pé/s²',0.3048]]],
+['Força',[['N',1],['kN',1e3],['MN',1e6],['kgf',9.80665],['tf',9806.65],['lbf',4.4482216152605],['dina',1e-5]]],
+['Pressão',[['Pa',1],['kPa',1e3],['MPa',1e6],['GPa',1e9],['bar',1e5],['atm',101325],['psi',6894.757293168],['kgf/cm²',98066.5],['kgf/m²',9.80665],['tf/m²',9806.65],['mmHg',133.322387415],['mca (metro de coluna d’água)',9806.65],['N/mm²',1e6]]],
+['Energia',[['J',1],['kJ',1e3],['MJ',1e6],['cal',4.184],['kcal',4184],['Wh',3600],['kWh',3.6e6],['BTU',1055.05585262],['eV',1.602176634e-19],['tep (petróleo)',4.1868e10]]],
+['Potência',[['W',1],['kW',1e3],['MW',1e6],['cv',735.49875],['hp',745.69987158],['BTU/h',0.29307107],['kcal/h',1.163],['TR (refrigeração)',3516.8528]]],
+['Temperatura',[['°C',v=>v,v=>v],['°F',v=>(v-32)/1.8,v=>v*1.8+32],['K',v=>v-273.15,v=>v+273.15],['°R (Rankine)',v=>(v-491.67)/1.8,v=>(v+273.15)*1.8]]],
+['Ângulo',[['grau (°)',Math.PI/180],['radiano',1],['grado',Math.PI/200],['minuto (′)',Math.PI/10800],['segundo (″)',Math.PI/648000],['volta',2*Math.PI]]],
+['Declividade',[['% (por cento)',v=>v/100,v=>v*100],['grau (°)',v=>Math.tan(v*Math.PI/180),v=>Math.atan(v)*180/Math.PI],['m/m',v=>v,v=>v],['1 : n (n de horizontal)',v=>1/v,v=>1/v],['‰ (por mil)',v=>v/1000,v=>v*1000]]],
+['Vazão',[['m³/s',1],['L/s',1e-3],['m³/h',1/3600],['m³/dia',1/86400],['L/min',1/60000],['L/h',1/3.6e6],['galão/min (EUA)',6.30901964e-5]]],
+['Densidade',[['kg/m³',1],['g/cm³',1e3],['kg/L',1e3],['t/m³',1e3],['lb/pé³',16.01846337]]],
+['Momento (torque)',[['N·m',1],['kN·m',1e3],['kgf·m',9.80665],['kgf·cm',0.0980665],['tf·m',9806.65],['lbf·pé',1.3558179483]]],
+['Consumo de combustível',[['km/L',v=>v,v=>v],['L/100 km',v=>100/v,v=>100/v],['mpg (EUA)',v=>v*0.425143707,v=>v/0.425143707]]],
+['Frequência',[['Hz',1],['kHz',1e3],['MHz',1e6],['GHz',1e9],['rpm',1/60]]],
+['Dados',[['bit',1/8],['byte',1],['KB',1e3],['MB',1e6],['GB',1e9],['TB',1e12],['KiB',1024],['MiB',1048576],['GiB',1073741824]]],
+['Iluminância e outros',[['lux',1],['lm/m²',1],['foot-candle',10.7639104]]]
+];
+const toBase=(u,v)=>typeof u[1]==='function'?u[1](v):v*u[1];
+const fromBase=(u,b)=>typeof u[1]==='function'?u[2](b):b/u[1];
+function renderUnit(){
+ const uc=S.uc,[cn,us]=UN[uc.cat];
+ $('#ucat').innerHTML=UN.map(([c],i)=>`<button data-ucat="${i}" class="${i===uc.cat?'on':''}">${c}</button>`).join('');
+ const on=$('#ucat .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+ $('#ufrom').innerHTML=us.map(([n],i)=>`<option value="${i}" ${i===uc.from?'selected':''}>${n}</option>`).join('');
+ const v=parseFloat(($('#uval').value||'').trim().replace(/\./g,'').replace(',','.'));
+ if(!Number.isFinite(v)){$('#ulist').innerHTML='<p class="v">Digite um valor.</p>';return}
+ const b=toBase(us[uc.from],v);
+ $('#ulist').innerHTML=us.map((u,i)=>{const r=fromBase(u,b);return `<button data-uv="${Number.isFinite(r)?r:''}" class="${i===uc.from?'ucur':''}"><b>${Number.isFinite(r)?fmtS(clean(r)):'—'}</b><span>${u[0]}</span></button>`}).join('');
+}
+function openUnit(){
+ if(!S.uc)S.uc={cat:0,from:2};
+ const x=hasE()?eVal():top();$('#uval').value=Number.isFinite(x)?clean(x).toLocaleString('pt-BR',{maximumFractionDigits:12,useGrouping:false}):'1';
+ $('#unit').classList.add('on');renderUnit();
+}
+
+/* ---------- minhas fórmulas e histórico ---------- */
+const UFN={sen:'sen',sin:'sen',cos:'cos',tg:'tg',tan:'tg',raiz:'Math.sqrt',sqrt:'Math.sqrt',ln:'Math.log',log:'Math.log10',exp:'Math.exp',abs:'Math.abs'};
+function parseMy(text){
+ const parts=text.split('=');if(parts.length!==2||!parts[0].trim()||!parts[1].trim())return {err:'Use um sinal de igual, ex.: V = π*r^2*h'};
+ const re=/\s*(\d+(?:[.,]\d+)?(?:[eE][+-]?\d+)?|[A-Za-zÀ-ÿ_π][A-Za-z0-9À-ÿ_₀-₉]*|[-+*/^()·×÷])/y;
+ const vars=[];const side=str=>{re.lastIndex=0;let out=[],m,prev='';
+  while(re.lastIndex<str.length){const at=re.lastIndex;m=re.exec(str);if(!m||m.index!==at){if(/^\s+$/.test(str.slice(at)))break;return null}
+   let t=m[1],js,kind;
+   if(/^\d/.test(t)){js='('+t.replace(',','.')+')';kind='v'}
+   else if(t==='π'||t.toLowerCase()==='pi'){js='Math.PI';kind='v'}
+   else if(/^[A-Za-zÀ-ÿ_]/.test(t)&&UFN[t.toLowerCase()]&&str.slice(re.lastIndex).trimStart().startsWith('(')){js=UFN[t.toLowerCase()];kind='f'}
+   else if(/^[A-Za-zÀ-ÿ_π]/.test(t)){let i=vars.indexOf(t);if(i<0){vars.push(t);i=vars.length-1}js='v'+i;kind='v'}
+   else if(t==='('){js='(';kind='('}else if(t===')'){js=')';kind=')'}
+   else{js={'^':'**','·':'*','×':'*','÷':'/'}[t]||t;kind='o'}
+   if((prev==='v'||prev===')')&&(kind==='v'||kind==='f'||kind==='('))out.push('*');
+   out.push(js);prev=kind}
+  return out.join('')};
+ const L=side(parts[0]),R=side(parts[1]);if(L===null||R===null)return {err:'Há caracteres que não entendi. Use letras, números, + − * / ^ ( ) e sen, cos, tg, raiz, ln, log.'};
+ if(!vars.length)return {err:'A fórmula precisa ter pelo menos uma variável.'};
+ const expr=`(${L})-(${R})`;
+ try{const f=new Function('sen','cos','tg',...vars.map((_,i)=>'v'+i),'return '+expr);f(sen,cos,tg,...vars.map(()=>1.3))}catch(e){return {err:'A fórmula está incompleta (confira os parênteses).'}}
+ return {vars,expr};
+}
+function myEntries(){return (S.myf||[]).map(m=>{const p=parseMy(m.t);return p.err?null:[m.n,m.t,p.vars.map((v,i)=>['v'+i,v,'']),p.expr]}).filter(Boolean)}
+function addHist(){const k=JSON.stringify(S.eq.p);if(!S.eq.p.length)return;S.hist=(S.hist||[]).filter(h=>JSON.stringify(h)!==k);S.hist.unshift(S.eq.p.slice());S.hist=S.hist.slice(0,30)}
+function openHist(){
+ const H=S.hist||[];$('#pickT').textContent='Histórico de equações';
+ $('#pickBody').innerHTML=H.length?`<div class="llist">${H.map((p,i)=>{const P=eqParse(eqTok(p.join('')));return `<button data-hi="${i}"><span class="hx">${eqR(P.l)+(P.r?'<b>=</b>'+eqR(P.r):'')}</span></button>`}).join('')}</div><div class="act"><button id="hclr">Limpar histórico</button></div>`:'<p class="v">Nenhuma equação ainda. As que você calcular, resolver ou usar em RAÍZES aparecem aqui.</p>';
+ $('#pick').classList.add('on');
 }
 
 /* ---------- setas (pilha) ---------- */
@@ -886,9 +1001,9 @@ function renderSt(){
  $('#chips').innerHTML=list.map(([l,k])=>`<button data-sv="${k}"><i>${l}</i>${Number.isFinite(o[k])?fmtS(o[k]):'—'}</button>`).join('');
  document.querySelectorAll('[data-k=yhat],[data-k=xhat]').forEach(b=>b.style.opacity=two?1:.4);
 }
-const persist=()=>({...state(),rpn:S.rpn,deg:S.deg,fix:S.fix,tab:S.tab,cfg:S.cfg,lastx:S.lastx,fixPrev:S.fixPrev});
+const persist=()=>({...state(),rpn:S.rpn,deg:S.deg,fix:S.fix,tab:S.tab,cfg:S.cfg,lastx:S.lastx,fixPrev:S.fixPrev,myf:S.myf,hist:S.hist,uc:S.uc});
 function save(){try{localStorage.setItem(LS,JSON.stringify(persist()))}catch(e){}}
-function load(d){if(!d||!Array.isArray(d.stack))return;Object.assign(S,d);S.stack=S.stack.map(v=>v===null?0:v);S.mem=(S.mem||[]).map(v=>v===null?0:v);while(S.mem.length<10)S.mem.push(0);S.sel=0;S.eqEdit=null;if(!S.eq||!Array.isArray(S.eq.p))S.eq={p:[],c:0};if(!S.vars)S.vars={x:0,y:0};S.cfg={sober:false,vib:1,snd:false,mixed:true,...(d.cfg||{})};if(typeof S.lastx!=='number')S.lastx=0}
+function load(d){if(!d||!Array.isArray(d.stack))return;Object.assign(S,d);S.stack=S.stack.map(v=>v===null?0:v);S.mem=(S.mem||[]).map(v=>v===null?0:v);while(S.mem.length<10)S.mem.push(0);S.sel=0;S.eqEdit=null;if(!S.eq||!Array.isArray(S.eq.p))S.eq={p:[],c:0};if(!S.vars)S.vars={x:0,y:0};S.cfg={sober:false,vib:1,snd:false,mixed:true,...(d.cfg||{})};if(typeof S.lastx!=='number')S.lastx=0;if(!Array.isArray(S.myf))S.myf=[];if(!Array.isArray(S.hist))S.hist=[];if(!S.uc||!UN[S.uc.cat])S.uc={cat:0,from:2}}
 
 /* ---------- eventos ---------- */
 let AC=null;
@@ -922,6 +1037,7 @@ function cfgSet(k,i){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.k){buzz();if(b.dataset.k==='shift'){shift=!shift;render();return}const k=shift&&b.dataset.s?b.dataset.s:b.dataset.k;shift=false;press(k)}
+ else if(b.dataset.t==='unid'){buzz();openUnit()}
  else if(b.dataset.t){S.tab=b.dataset.t;S.sel=0;msg='';if(S.eqEdit){S.eqEdit=null;clrE()}render()}
  else if(b.dataset.ma){buzz();if(b.dataset.ma==='ALL'&&S.act==='ALL'){undo.push(JSON.stringify(state()));S.mem=Array(10).fill(0);S.act='RCL';msg='Todas as memórias zeradas'}else{S.act=b.dataset.ma;msg=S.act==='ALL'?'Toque de novo em LIMPA ou numa memória para zerar todas':MEMA.find(a=>a[1]===S.act)[0]+': toque em M1 a M10'}render()}
  else if(b.dataset.m){buzz();undo.push(JSON.stringify(state()));msg='';if(S.act==='ALL'){S.mem=Array(10).fill(0);S.act='RCL';msg='Todas as memórias zeradas'}else memUse(+b.dataset.m);fresh=true;render()}
@@ -934,20 +1050,35 @@ document.addEventListener('click',e=>{
 });
 ['sMode:mode','sAng:drg','sFix:fix','sBeg:beg'].forEach(p=>{const [i,k]=p.split(':');$('#'+i).addEventListener('click',()=>{buzz();press(k)})});
 $('#stack').addEventListener('click',e=>{const l=e.target.closest('.lv');if(!l)return;const n=+l.dataset.l;if(n<=S.stack.length){commit();S.sel=S.sel===n?0:n;msg='';render()}});
-$('#eqvars').addEventListener('click',e=>{if(e.target.closest('#openLib')){$('#lib').classList.add('on');renderLib();return}const t=e.target.closest('[data-ev]');if(t)press('eq'+t.dataset.ev)});
+$('#eqvars').addEventListener('click',e=>{if(e.target.closest('#openLib')){$('#lib').classList.add('on');renderLib();return}if(e.target.closest('#openHist')){openHist();return}const t=e.target.closest('[data-ev]');if(t)press('eq'+t.dataset.ev)});
+$('#unit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='unitx'){$('#unit').classList.remove('on');return}
+ if(b.dataset.ucat!==undefined){S.uc={cat:+b.dataset.ucat,from:0};const us=UN[S.uc.cat][1];const d=us.findIndex(u=>u[1]===1);S.uc.from=d<0?0:d;renderUnit();save();return}
+ if(b.dataset.uv){const v=parseFloat(b.dataset.uv);if(Number.isFinite(v)){buzz();undo.push(JSON.stringify(state()));useVal(v);msg=b.querySelector('span').textContent+' enviado à pilha';render();b.classList.add('ucur');setTimeout(()=>renderUnit(),250)}}
+});
+$('#uval').addEventListener('input',renderUnit);
+$('#ufrom').addEventListener('change',e=>{S.uc.from=+e.target.value;renderUnit();save()});
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='pickx'){$('#pick').classList.remove('on');return}
+ if(b.id==='hclr'){S.hist=[];save();openHist();return}
+ if(b.dataset.hi!==undefined){const p=S.hist[+b.dataset.hi];S.eq={p:p.slice(),c:p.length};S.eqOut='';$('#pick').classList.remove('on');render()}
+});
 $('#lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
  if(b.id==='libx'){$('#lib').classList.remove('on');return}
  if(b.dataset.lc!==undefined){libCat=+b.dataset.lc;libQ='';$('#libQ').value='';renderLib();return}
- if(b.dataset.lf){libSel=b.dataset.lf.split('.').map(Number);renderLib();$('#libBody').scrollIntoView();return}
- if(b.id==='lback'){libSel=null;renderLib();return}
- if(b.dataset.lu){const st=LV[libSel.join('.')];st.unk=b.dataset.lu;st.res='';renderLib();return}
+ if(b.dataset.lf){delArm=false;libSel=b.dataset.lf.split('.').map(Number);renderLib();$('#libBody').scrollIntoView();return}
+ if(b.id==='lback'){libSel=null;delArm=false;renderLib();return}
+ if(b.id==='lnew'){libSel='new';renderLib();$('#nfN').focus();return}
+ if(b.id==='nfS'){const n=$('#nfN').value.trim(),t=$('#nfT').value.trim();const p=parseMy(t);if(!n){$('#nfE').textContent='Dê um nome à fórmula.';return}if(p.err){$('#nfE').textContent=p.err;return}S.myf=[...(S.myf||[]),{n,t}];save();libCat=0;libSel=null;renderLib();return}
+ if(b.id==='ldel'){if(!delArm){delArm=true;renderLib();return}const F=libAll()[0][1][libSel[1]];S.myf=(S.myf||[]).filter(m=>!(m.n===F[0]&&m.t===F[1]));delArm=false;libSel=null;save();renderLib();return}
+ if(b.dataset.lu){const st=LV[lkey(libAll()[libSel[0]][1][libSel[1]])];st.unk=b.dataset.lu;st.res='';renderLib();return}
  if(b.id==='lcalc'){buzz();libCalc()}
 });
-$('#lib').addEventListener('input',e=>{if(e.target.id==='libQ'){libQ=e.target.value;libSel=null;renderLib();return}const i=e.target.dataset.lv;if(i)LV[libSel.join('.')].vals[i]=e.target.value});
+$('#lib').addEventListener('input',e=>{if(e.target.id==='libQ'){libQ=e.target.value;libSel=null;renderLib();return}const i=e.target.dataset.lv;if(i)LV[lkey(libAll()[libSel[0]][1][libSel[1]])].vals[i]=e.target.value});
 $('#tab').addEventListener('click',e=>{const t=e.target.closest('td[data-c]');if(!t)return;S.st.r=+t.dataset.r;S.st.c=+t.dataset.c;render()});
 const KM={Enter:'enter','=':'enter',Backspace:'bs',Delete:'drop',Escape:'ce','+':'+','-':'−','*':'×','/':'÷','^':'^',',':'dot','.':'dot','(':'lp',')':'rp',ArrowUp:'up',ArrowDown:'dn',ArrowLeft:'lt',ArrowRight:'rt',e:'eex',E:'eex','%':'pct'};
 addEventListener('keydown',e=>{
- if(['#ov','#cfg','#lib'].some(i=>$(i).classList.contains('on'))){if(e.key==='Escape')['#ov','#cfg','#lib'].forEach(i=>$(i).classList.remove('on'));return}
+ if(['#ov','#cfg','#lib','#unit','#pick'].some(i=>$(i).classList.contains('on'))){if(e.key==='Escape')['#ov','#cfg','#lib','#unit','#pick'].forEach(i=>$(i).classList.remove('on'));return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  let k=/^\d$/.test(e.key)?e.key:KM[e.key];if(S.tab==='eq'&&(e.key==='x'||e.key==='y'))k='eqi_'+e.key;if(S.tab==='eq'&&e.key==='=')k='eqi_=';if(S.tab==='eq'&&(e.key==='e'||e.key==='E'))k='eqi_e';if(!k)return;
  if(k==='^')k='pow';
