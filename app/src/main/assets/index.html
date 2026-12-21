@@ -21,7 +21,7 @@ button{font:inherit;cursor:pointer}
 <style>
 #app{max-width:540px;margin:0 auto;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:calc(8px + env(safe-area-inset-top)) 9px calc(9px + env(safe-area-inset-bottom))}
 .L,.R{display:flex;flex-direction:column;gap:7px}
-.L{flex:1 1 auto;min-height:0}.R{flex:none}
+.L{flex:1 1 auto;min-height:auto}.R{flex:none}
 .scr{position:relative;border-radius:14px;padding:8px 12px 6px;background:linear-gradient(180deg,#d3dfba,#bccaa1);border:3px solid #0b0d12;box-shadow:0 0 0 5px #2a2e39,0 0 0 6px #4a5062,inset 0 3px 8px rgba(0,0,0,.25);font-family:'Share Tech Mono',ui-monospace,monospace;display:flex;flex-direction:column;overflow:hidden;color:var(--lcdi)}
 .scr{flex:1 1 auto;min-height:150px}#tabs,#panel,#ctl{flex-shrink:0}
 .scr::after{content:none}
@@ -31,7 +31,7 @@ button{font:inherit;cursor:pointer}
 .bar span{padding:1px 4px;border-radius:6px;border:1px solid rgba(24,35,15,.35)}
 .bar span.on{color:#c9d5b1;background:#18230f}
 .bar button{background:#18230f;border:0;color:#c9d5b1;border-radius:50%;width:24px;height:24px;font-size:13px;padding:0;font-weight:700}
-#stack{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;margin-top:4px}
+#stack{flex:1;min-height:0;overflow:hidden;contain:size;display:flex;flex-direction:column;justify-content:flex-end;margin-top:4px}
 .lv{display:flex;justify-content:space-between;gap:10px;font-size:clamp(17px,4.5vw,23px);line-height:1.25;color:#18230f;padding:0 4px;border-radius:6px}
 .lv i{font-style:normal;color:#5d6b48}
 .lv.sel{background:#18230f;color:#d3dfba}.lv.sel i{color:#a9b78f}
@@ -41,8 +41,8 @@ button{font:inherit;cursor:pointer}
 #entry{font-size:clamp(28px,8.4vw,42px);line-height:1.1;color:#0c1406;text-align:right;white-space:nowrap;overflow:hidden;min-height:1.15em}
 #entry::after{content:"";display:inline-block;width:.5em;height:.12em;margin-left:3px;background:#0c1406;animation:bl 1s steps(1) infinite;vertical-align:baseline}
 @keyframes bl{50%{opacity:0}}
-#sheet{display:none;margin-top:6px;max-height:none}
-#eqv{display:none;flex-direction:column;margin-top:4px}
+#sheet{display:none;margin-top:6px;max-height:none;contain:size}
+#eqv{display:none;flex-direction:column;margin-top:4px;contain:size}
 .scr.eq #stack{display:none}.scr.eq #eqv{display:flex;flex:1;min-height:0}
 #eqp{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;font:clamp(22px,6.4vw,34px)/1.2 'Times New Roman',Georgia,serif;color:#0c1406;white-space:nowrap;padding:4px}
 #eqp i{font-style:italic}#eqp b{font-weight:400;margin:0 .22em}#eqp .ho{color:#7d8a66}#eqp .gh{color:#8a9775}
@@ -54,11 +54,12 @@ button{font:inherit;cursor:pointer}
 #eqvars span{padding:1px 10px;border:1px solid rgba(24,35,15,.4);border-radius:8px;cursor:pointer}
 #eqvars span.on{background:#18230f;color:#d3dfba}
 #eqres{text-align:right;font-size:clamp(18px,5vw,24px);color:#0c1406;font-weight:700;min-height:1.3em}
+.scr.st #entry{font-size:clamp(20px,5.6vw,28px)}.scr.st #expr{min-height:16px;font-size:13px}
 .scr.eq #entry{font-size:clamp(18px,5vw,26px);overflow-x:auto}.scr.eq #entry::after{display:none}
 .cur{display:inline-block;width:2px;height:1em;background:#0c1406;vertical-align:-.12em;margin:0 1px;animation:bl 1s steps(1) infinite}
 .scr.st #stack{display:none}.scr.st #sheet{display:block;flex:1;min-height:0}
-#sheet table{font-size:clamp(17px,4.4vw,22px);table-layout:fixed}#sheet th:first-child{width:2.6em}
-#panel:has(#p-st.on){min-height:0}#sheet td{height:34px}
+#sheet table{font-size:clamp(16px,4.2vw,21px);table-layout:fixed}#sheet th:first-child{width:2.6em}
+#panel:has(#p-st.on){min-height:0}#sheet td{height:30px;padding-top:1px;padding-bottom:1px}
 </style>
 <div id="app">
  <div class="L">
@@ -118,13 +119,15 @@ button{font:inherit;cursor:pointer}
 .tw td.sel{outline:3px solid var(--lm);outline-offset:-3px;background:#dff3d3}
 .tw td.ed{color:#0b4fa8;font-weight:700}
 .tw tfoot td{position:sticky;bottom:0;background:#e0eed8;color:#0f4f22;font-weight:700}
-.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-.chips button{border-radius:8px;border:0;border-left:4px solid var(--lm);background:#2a2e39;color:#fff;padding:5px 6px;text-align:left;font-family:'Share Tech Mono',monospace;font-size:clamp(15px,3.7vw,19px);overflow:hidden}
+.chips{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc((100% - 15px)/4);gap:5px;overflow-x:auto;scroll-snap-type:x mandatory}
+.chips button{scroll-snap-align:start}
+.chips button{border-radius:8px;border:0;border-left:4px solid var(--lm);background:#2a2e39;color:#fff;padding:3px 6px;text-align:left;font-family:'Share Tech Mono',monospace;font-size:clamp(15px,3.7vw,19px);overflow:hidden}
 .chips button i{font-style:normal;color:#6fe08f;margin-right:4px;font-weight:700}
 .chips button:active{background:#3a4152}
 .hint{font-size:13px;color:#aab2c5;font-family:'Share Tech Mono',monospace;text-align:center}
+.g4 .k.me{height:calc(var(--kh)*.82)}
 .mems{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.mems button{height:calc(var(--kh)*1.25);border-radius:12px;border:0;background:#2a2e39;border-top:4px solid var(--vi);color:#fff;box-shadow:0 3px 0 #0b0d12;font-family:'Share Tech Mono',monospace;font-size:13px;overflow:hidden;padding:2px 4px}
+.mems button{height:calc(var(--kh)*1.1);border-radius:12px;border:0;background:#2a2e39;border-top:4px solid var(--vi);color:#fff;box-shadow:0 3px 0 #0b0d12;font-family:'Share Tech Mono',monospace;font-size:13px;overflow:hidden;padding:2px 4px}
 .mems button i{display:block;font-family:Orbitron;font-style:normal;font-weight:800;color:#b79bff;font-size:13px}
 .mems button span{display:block;font-size:clamp(15px,3.8vw,20px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mems button:active{transform:translateY(2px)}
@@ -134,7 +137,7 @@ button{font:inherit;cursor:pointer}
    <div class="pane" id="p-fin"><div class="strip" id="strip"></div><div class="g5" id="gFin"></div></div>
    <div class="pane" id="p-st"><div class="chips" id="chips"></div><div class="g5" id="gSt"></div></div>
    <div class="pane" id="p-eq"><div class="g5" id="gEq"></div></div>
-   <div class="pane" id="p-mem"><div class="mems" id="mems"></div><div class="g4" id="gMem"></div><div class="hint" id="memHint"></div></div>
+   <div class="pane" id="p-mem"><div class="mems" id="mems"></div><div class="g4" id="gMem"></div></div>
   </section>
  </div>
 
@@ -193,14 +196,14 @@ button{font:inherit;cursor:pointer}
 </style>
 <div id="ov" role="dialog" aria-modal="true"><div>
  <h2>Supercalculadora DVA</h2>
- <p>Versão 1.7 · DVABRAO SERVIÇOS LTDA</p>
+ <p>Versão 1.8 · DVABRAO SERVIÇOS LTDA</p>
  <h3>Modos de cálculo</h3>
  <ul>
   <li><b>RPN</b> (tecla RPN/ALG): digite, ENTER, digite e opere. ENTER sem número duplica o valor.</li>
   <li><b>ALG</b>: modo convencional, com ( ) e =. Cada resultado vai para a pilha.</li>
  </ul>
  <h3>SHIFT (⇧) e indicadores</h3>
- <ul><li>Teclas com duas funções: a de cima, em amarelo, vale depois de tocar ⇧. Ex.: ⇧ SIN = ASIN, ⇧ ± = |x|.</li><li>No topo do visor, toque em RPN para trocar o modo, em DEG para graus ou radianos e em AUTO para as casas decimais.</li></ul>
+ <ul><li>Teclas com duas funções: a de cima, em amarelo, vale depois de tocar ⇧. Ex.: ⇧ SIN = ASIN, ⇧ ± = |x|, no FIN ⇧ n = 12×, ⇧ PV = CF₀.</li><li>No topo do visor, toque em RPN para trocar o modo, em DEG para graus ou radianos e em AUTO para as casas decimais.</li></ul>
  <h3>Pilha e setas</h3>
  <ul>
   <li>▲ ▼ escolhem um nível da pilha (ou toque nele); a pilha rola para mostrar os níveis de cima, e ▲ no número indica que há mais acima. OK copia para o nível 1, ▶ traz para o nível 1, ◀ apaga o nível.</li>
@@ -221,9 +224,9 @@ button{font:inherit;cursor:pointer}
  <h3>Notação científica</h3>
  <ul><li>Para digitar: 1,35 EEX 3 = 1,35 ×10³. EEX ± faz expoente negativo.</li><li>Para mostrar: a tecla FIX passa por AUTO, FIX 0, 2, 4, 6, 9, SCI (1,35 ×10³) e ENG (expoente múltiplo de 3, como 12,5 ×10³).</li></ul>
  <h3>Editor de equações (EQ)</h3>
- <ul><li>Monte a expressão com x, y, ÷ (vira fração), xⁿ, √ e funções. O visor mostra como no papel e o resultado ao vivo.</li><li>x = e y = (ou toque nos valores no visor) definem x e y; OK vazio usa o nível 1 da pilha.</li><li>CALC (ou ENTER) manda o resultado à pilha. Com =, SOLVE x ou SOLVE y resolve a equação; sem =, acha onde a expressão vale zero.</li><li>◀ ▶ movem o cursor, ▲ ▼ vão ao início e ao fim, ⌫ apaga.</li></ul>
+ <ul><li>Monte a expressão com x, y, ÷ (vira fração), xⁿ, √ e funções. O visor mostra como no papel e o resultado ao vivo.</li><li>x = e y = (ou toque nos valores no visor) definem x e y; OK vazio usa o nível 1 da pilha.</li><li>CALC (ou ENTER) manda o resultado à pilha. Com =, SOL x (ou ⇧ SOL y) resolve a equação; sem =, acha onde a expressão vale zero.</li><li>◀ ▶ movem o cursor, ▲ ▼ vão ao início e ao fim, ⌫ apaga.</li></ul>
  <h3>Memórias</h3>
- <ul><li>Escolha a ação (STO, RCL, M+, M−, M×, M÷, ZERA) e toque na memória M1 a M10.</li></ul>
+ <ul><li>Escolha a ação (STO, RCL, M+, M−, M×, M÷, ZERA uma, LIMPA todas) e toque na memória M1 a M10.</li></ul>
  <button id="ovx">Fechar</button>
 </div></div>
 
@@ -231,14 +234,15 @@ button{font:inherit;cursor:pointer}
 {
 const $=s=>document.querySelector(s), LS='dva-supercalc-v1';
 const SCI=[['SIN','sin','ASIN','asin'],['COS','cos','ACOS','acos'],['TAN','tan','ATAN','atan'],['LN','ln','eˣ','exp'],['LOG','log','10ˣ','tenx'],['x²','sq','√x','sqrt'],['yˣ','pow','ˣ√y','root'],['1/x','inv','n!','fact'],['π','pi','e','ec'],['⇧','shift']];
-const FIN=[['n','n'],['i','i'],['PV','pv'],['PMT','pmt'],['FV','fv'],['12×','x12'],['12÷','d12'],['END','beg'],['NPV','npv'],['IRR','irr'],['CF₀','cf0'],['CFⱼ','cfj'],['Nⱼ','nj'],['AMORT','amort'],['CLR FIN','clrfin'],['%T','pctt'],['Δ%','pctd'],['%','pct'],['x⇄y','swap'],['1/x','inv']];
+const FIN=[['n','n','12×','x12'],['i','i','12÷','d12'],['PV','pv','CF₀','cf0'],['PMT','pmt','CFⱼ','cfj'],['FV','fv','Nⱼ','nj'],['%T','pctt','NPV','npv'],['Δ%','pctd','IRR','irr'],['%','pct','AMORT','amort'],['END','beg','CLR FIN','clrfin'],['⇧','shift']];
 const STK=[['DEL LIN','sdel'],['LIMPAR','sclr'],['X | XY','scol'],['ŷ','yhat'],['x̂','xhat']];
-const EQK=[['x','eqi_x'],['y','eqi_y'],['xⁿ','eqi_^'],['x²','eqsq'],['√','eqi_sqrt('],['SIN','eqi_sin('],['COS','eqi_cos('],['TAN','eqi_tan('],['LN','eqi_ln('],['LOG','eqi_log('],['π','eqi_π'],['e','eqi_e'],['|x|','eqi_abs('],['=','eqi_='],['LIMPAR','eqclr'],['x =','eqx'],['y =','eqy'],['CALC','eqcalc'],['SOLVE x','eqsx'],['SOLVE y','eqsy']];
-const MEMA=[['STO','STO'],['RCL','RCL'],['M+','ADD'],['M−','SUB'],['M×','MUL'],['M÷','DIV'],['ZERA','ZERO'],['ZERA TUDO','ALL']];
+const EQK=[['x','eqi_x'],['y','eqi_y'],['xⁿ','eqi_^','x²','eqsq'],['√','eqi_sqrt(','|x|','eqi_abs('],['=','eqi_='],['SIN','eqi_sin(','ASIN','eqi_asin('],['COS','eqi_cos(','ACOS','eqi_acos('],['TAN','eqi_tan(','ATAN','eqi_atan('],['LN','eqi_ln(','LOG','eqi_log('],['π','eqi_π','e','eqi_e'],['x =','eqx'],['y =','eqy'],['CALC','eqcalc','LIMPAR','eqclr'],['SOL x','eqsx','SOL y','eqsy'],['⇧','shift']];
+const MEMA=[['STO','STO'],['RCL','RCL'],['M+','ADD'],['M−','SUB'],['M×','MUL'],['M÷','DIV'],['ZERA','ZERO'],['LIMPA','ALL']];
 const UT=[['RPN','mode'],['FIX','fix'],['UNDO','undo'],['x⇄y','swap'],['R↓','rdn'],['DROP','drop'],['(','lp'],[')','rp'],['CLR','clr']];
 const PAD=[['C','ce','cl'],['⌫','bs','ut'],['EEX','eex','ut'],['÷','÷','op'],['7','7','num'],['8','8','num'],['9','9','num'],['×','×','op'],['4','4','num'],['5','5','num'],['6','6','num'],['−','−','op'],['1','1','num'],['2','2','num'],['3','3','num'],['+','+','op'],['0','0','num'],[',','dot','num'],['±','chs','ut'],['ENTER','enter','ent']];
 const keys=(a,c)=>a.map(([l,k,cc])=>`<button class="k ${cc||c}" data-k="${k}">${l}</button>`).join('');
-$('#gSci').innerHTML=SCI.map(([l,k,l2,k2])=>k2?`<button class="k fn dual" data-k="${k}" data-s="${k2}"><small>${l2}</small><span>${l}</span></button>`:`<button class="k shk" data-k="${k}">${l}</button>`).join('');$('#gFin').innerHTML=keys(FIN,'fi');$('#gSt').innerHTML=keys(STK,'sx');$('#gEq').innerHTML=keys(EQK,'eqk');
+const dual=(a,c)=>a.map(([l,k,l2,k2])=>k==='shift'?`<button class="k shk" data-k="shift">⇧</button>`:k2?`<button class="k ${c} dual" data-k="${k}" data-s="${k2}"><small>${l2}</small><span>${l}</span></button>`:`<button class="k ${c}" data-k="${k}">${l}</button>`).join('');
+$('#gSci').innerHTML=dual(SCI,'fn');$('#gFin').innerHTML=dual(FIN,'fi');$('#gSt').innerHTML=keys(STK,'sx');$('#gEq').innerHTML=dual(EQK,'eqk');
 $('#gUt').innerHTML=keys(UT,'ut');$('#pad').innerHTML=keys(PAD,'num');
 $('#gMem').innerHTML=MEMA.map(([l,a])=>`<button class="k me" data-ma="${a}">${l}</button>`).join('');
 $('#mems').innerHTML=Array.from({length:10},(_,i)=>`<button data-m="${i}"><i>M${i+1}</i><span></span></button>`).join('');
@@ -537,7 +541,7 @@ function eqKey(k){
   case'rt':S.eq.c=Math.min(S.eq.p.length,S.eq.c+1);return true;
   case'up':S.eq.c=0;return true;case'dn':S.eq.c=S.eq.p.length;return true;
   case'eqx':case'eqy':clrE();S.eqEdit=k.slice(2);msg='Digite o valor de '+S.eqEdit+' e OK (OK vazio usa o nível 1)';return true;
-  case'enter':case'ok':case'eqcalc':{const P=eqP();if(!S.eq.p.length)return true;if(P.r)return err('Equação com =: use SOLVE x ou SOLVE y');const v=eqEv(P.l,S.vars);if(!P.ok||!Number.isFinite(v))return err('Expressão incompleta ou inválida');push(v);msg='Resultado enviado à pilha';return true}
+  case'enter':case'ok':case'eqcalc':{const P=eqP();if(!S.eq.p.length)return true;if(P.r)return err('Equação com =: use SOL x ou ⇧ SOL y');const v=eqEv(P.l,S.vars);if(!P.ok||!Number.isFinite(v))return err('Expressão incompleta ou inválida');push(v);msg='Resultado enviado à pilha';return true}
   case'eqsx':case'eqsy':{const P=eqP(),v=k.slice(3);if(!S.eq.p.length)return true;if(!P.ok)return err('Expressão incompleta');const r=solveVar(eqFun(P,v),S.vars[v]);if(!Number.isFinite(r))return err('Sem solução perto de '+v+' = '+fmt(S.vars[v]));S.vars[v]=clean(r);push(r);msg=v+' = '+fmt(r)+(P.r?'':' (raiz: expressão = 0)');return true}
  }
  return false;
@@ -608,12 +612,7 @@ function render(){
  $('#sBeg').textContent=S.fin.beg?'BEG':'END';$('#sBeg').style.display=S.fin.beg||S.tab==='fin'?'':'none';$('#sBeg').classList.toggle('on',S.fin.beg);
  $('#sFix').textContent=S.fix<0?'AUTO':S.fix===100?'SCI':S.fix===101?'ENG':'FIX '+S.fix;
  const used=S.mem.filter(v=>v!==0).length;$('#sMem').textContent='M'+(used?' '+used:'');$('#sMem').classList.toggle('on',used>0);$('#sMem').style.display=used||S.tab==='mem'?'':'none';
- const stEl=$('#stack'),len=S.stack.length;
- stEl.innerHTML='<div class="lv"><i>1:</i><span></span></div>';
- const lh=stEl.firstChild.offsetHeight||28,N=Math.max(1,Math.floor((stEl.clientHeight+1)/lh));
- const topL=Math.max(N,S.sel);let h='';
- for(let l=topL;l>topL-N;l--){const v=len-l>=0?fmt(S.stack[len-l]):'';const more=l===topL&&len>topL;h+=`<div class="lv${S.sel===l?' sel':''}" data-l="${l}"><i>${more?'▲':''}${l}:</i><span>${v}</span></div>`}
- stEl.innerHTML=h;
+
  const ex=$('#expr');
  let et=msg;if(!et){if(S.sel)et='Nível '+S.sel+' · OK copia · ▶ traz · ◀ apaga';else if(!S.rpn)et=S.tok.length?tokStr(S.tok):S.last}
  ex.textContent=et;ex.classList.toggle('msg',!!msg||!!S.sel);
@@ -622,16 +621,23 @@ function render(){
  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+S.tab));
  const mk=document.querySelector('[data-k=mode]');mk.innerHTML=S.rpn?'RPN<small>⇄</small>':'ALG<small>⇄</small>';
  document.querySelector('[data-k=enter]').textContent=S.rpn?'ENTER':'=';
- document.querySelector('[data-k=beg]').textContent=S.fin.beg?'BEG':'END';
+ document.querySelector('[data-k=beg] span').textContent=S.fin.beg?'BEG':'END';
  document.querySelectorAll('[data-k=lp],[data-k=rp]').forEach(b=>b.style.opacity=S.rpn&&S.tab!=='eq'?.4:1);
  if(S.tab==='fin'){const f=S.fin;$('#strip').innerHTML=[['n',f.n],['i %',f.i],['PV',f.pv],['PMT',f.pmt],['FV',f.fv]].map(([a,v])=>`<div><i>${a}</i><span>${fmtS(v)}</span></div>`).join('')+`<div><i>CF</i><span>${f.cf.length?f.cf.length-1+' + CF₀':'—'}</span></div>`}
  if(S.tab==='st')renderSt();
  if(S.tab==='mem'){
   document.querySelectorAll('#mems button').forEach((b,i)=>b.querySelector('span').textContent=fmtS(S.mem[i]));
   document.querySelectorAll('[data-ma]').forEach(b=>b.classList.toggle('on',b.dataset.ma===S.act));
-  $('#memHint').textContent=S.act==='ALL'?'Toque em qualquer memória para zerar todas':'Ação '+MEMA.find(a=>a[1]===S.act)[0]+': toque em M1 a M10';
- }
- save();
+  }
+ renderStack();save();
+}
+function renderStack(){
+ const stEl=$('#stack'),len=S.stack.length;
+ stEl.innerHTML='<div class="lv"><i>1:</i><span></span></div>';
+ const lh=stEl.firstChild.offsetHeight||28,N=Math.max(1,Math.floor((stEl.clientHeight+1)/lh));
+ const topL=Math.max(N,S.sel);let h='';
+ for(let l=topL;l>topL-N;l--){const v=len-l>=0?fmt(S.stack[len-l]):'';const more=l===topL&&len>topL;h+=`<div class="lv${S.sel===l?' sel':''}" data-l="${l}"><i>${more?'▲':''}${l}:</i><span>${v}</span></div>`}
+ stEl.innerHTML=h;
 }
 function renderSt(){
  const st=S.st,o=stats(),two=!st.one;
@@ -656,7 +662,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.k){buzz();if(b.dataset.k==='shift'){shift=!shift;render();return}const k=shift&&b.dataset.s?b.dataset.s:b.dataset.k;shift=false;press(k)}
  else if(b.dataset.t){S.tab=b.dataset.t;S.sel=0;msg='';if(S.eqEdit){S.eqEdit=null;clrE()}render()}
- else if(b.dataset.ma){buzz();if(b.dataset.ma==='ALL'&&S.act==='ALL'){undo.push(JSON.stringify(state()));S.mem=Array(10).fill(0);S.act='RCL';msg='Todas as memórias zeradas'}else{S.act=b.dataset.ma;msg=''}render()}
+ else if(b.dataset.ma){buzz();if(b.dataset.ma==='ALL'&&S.act==='ALL'){undo.push(JSON.stringify(state()));S.mem=Array(10).fill(0);S.act='RCL';msg='Todas as memórias zeradas'}else{S.act=b.dataset.ma;msg=S.act==='ALL'?'Toque de novo em LIMPA ou numa memória para zerar todas':MEMA.find(a=>a[1]===S.act)[0]+': toque em M1 a M10'}render()}
  else if(b.dataset.m){buzz();undo.push(JSON.stringify(state()));msg='';if(S.act==='ALL'){S.mem=Array(10).fill(0);S.act='RCL';msg='Todas as memórias zeradas'}else memUse(+b.dataset.m);fresh=true;render()}
  else if(b.dataset.sv){buzz();const o=stats(),v=o[b.dataset.sv];if(Number.isFinite(v)){undo.push(JSON.stringify(state()));msg='';useVal(v);fresh=true;render()}}
  else if(b.id==='about')$('#ov').classList.add('on');
