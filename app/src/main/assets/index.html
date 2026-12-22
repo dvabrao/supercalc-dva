@@ -267,7 +267,7 @@ button{font:inherit;cursor:pointer}
 </div></div>
 <div id="ov" role="dialog" aria-modal="true"><div>
  <h2>Supercalculadora DVA</h2>
- <p>Versão 2.3 · DVABRAO SERVIÇOS LTDA</p>
+ <p>Versão 2.4 · DVABRAO SERVIÇOS LTDA</p>
  <h3>Modos de cálculo</h3>
  <ul>
   <li><b>RPN</b> (tecla RPN/ALG): digite, ENTER, digite e opere. ENTER sem número duplica o valor.</li>
@@ -277,7 +277,7 @@ button{font:inherit;cursor:pointer}
  <ul><li>⚙ abre as Configurações: aparência colorida ou sóbria, vibração, som, modo RPN/ALG, ângulo, casas decimais, fração e pagamento BEG/END.</li><li>a b/c alterna o resultado entre decimal e fração (0,75 ⇄ 3/4). LASTx devolve o último x usado numa operação.</li><li>Teclas com duas funções: a de cima, em amarelo, vale depois de tocar ⇧. Ex.: ⇧ SIN = ASIN, ⇧ ± = |x|, no FIN ⇧ n = 12×, ⇧ PV = CF₀.</li><li>No topo do visor, toque em RPN para trocar o modo, em DEG para graus ou radianos e em AUTO para as casas decimais.</li></ul>
  <h3>Pilha e setas</h3>
  <ul>
-  <li>▲ ▼ escolhem um nível da pilha (ou toque nele); a pilha rola para mostrar os níveis de cima, e ▲ no número indica que há mais acima. OK copia para o nível 1, ▶ traz para o nível 1, ◀ apaga o nível.</li>
+  <li>Toque duas vezes num número da pilha para copiá-lo e colar em outro app (WhatsApp, e-mail…).</li><li>▲ ▼ escolhem um nível da pilha (ou toque nele); a pilha rola para mostrar os níveis de cima, e ▲ no número indica que há mais acima. OK copia para o nível 1, ▶ traz para o nível 1, ◀ apaga o nível.</li>
   <li>Sem nível escolhido: OK = ENTER, ◀ = apagar dígito, ▶ = x⇄y.</li>
  </ul>
  <h3>Financeira</h3>
@@ -307,7 +307,7 @@ button{font:inherit;cursor:pointer}
 
 <script>
 {
-const $=s=>document.querySelector(s), LS='dva-supercalc-v1', VER='2.3';
+const $=s=>document.querySelector(s), LS='dva-supercalc-v1', VER='2.4';
 const SCI=[['SIN','sin','ASIN','asin'],['COS','cos','ACOS','acos'],['TAN','tan','ATAN','atan'],['LN','ln','eˣ','exp'],['LOG','log','10ˣ','tenx'],['x²','sq','√x','sqrt'],['yˣ','pow','ˣ√y','root'],['1/x','inv','n!','fact'],['π','pi','e','ec'],['⇧','shift']];
 const FIN=[['n','n','12×','x12'],['i','i','12÷','d12'],['PV','pv','CF₀','cf0'],['PMT','pmt','CFⱼ','cfj'],['FV','fv','Nⱼ','nj'],['%T','pctt','NPV','npv'],['Δ%','pctd','IRR','irr'],['%','pct','AMORT','amort'],['END','beg','CLR FIN','clrfin'],['⇧','shift']];
 const STK=[['DEL LIN','sdel'],['LIMPAR','sclr'],['X | XY','scol'],['ŷ','yhat'],['x̂','xhat']];
@@ -872,7 +872,7 @@ const toBase=(u,v)=>typeof u[1]==='function'?u[1](v):v*u[1];
 const fromBase=(u,b)=>typeof u[1]==='function'?u[2](b):b/u[1];
 function renderUnit(){
  const uc=S.uc,[cn,us,opt]=UN[uc.cat],school=!!(opt&&opt.step);
- $('#uhint').innerHTML=school?`Escada do sistema métrico: cada degrau vale <b>×${opt.step}</b> (descendo) ou <b>÷${opt.step}</b> (subindo).<span class="lad">${us.map(u=>u[0]).join(' › ')}</span>`:'Toque num resultado para mandá-lo à pilha.';
+ $('#uhint').innerHTML=school?`Escada do sistema métrico: cada degrau vale <b>×${opt.step}</b> (descendo) ou <b>÷${opt.step}</b> (subindo).<span class="lad">${us.map(u=>u[0]).join(' › ')}</span>`:'Toque num resultado para mandá-lo à pilha e copiá-lo (para colar no WhatsApp).';
  $('#ucat').innerHTML=UN.map(([c],i)=>`<button data-ucat="${i}" class="${i===uc.cat?'on':''}">${c}</button>`).join('');
  const on=$('#ucat .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
  $('#ufrom').innerHTML=us.map(([n],i)=>`<option value="${i}" ${i===uc.from?'selected':''}>${n}</option>`).join('');
@@ -977,7 +977,7 @@ function render(){
  const used=S.mem.filter(v=>v!==0).length;$('#sMem').textContent='M'+(used?' '+used:'');$('#sMem').classList.toggle('on',used>0);$('#sMem').style.display=used||S.tab==='mem'?'':'none';
 
  const ex=$('#expr');
- let et=msg;if(!et){if(S.sel)et='Nível '+S.sel+' · OK copia · ▶ traz · ◀ apaga';else if(!S.rpn)et=S.tok.length?tokStr(S.tok):S.last}
+ let et=msg;if(!et){if(S.sel)et='Nível '+S.sel+' · toque de novo: copiar p/ celular · OK duplica · ▶ traz · ◀ apaga';else if(!S.rpn)et=S.tok.length?tokStr(S.tok):S.last}
  ex.textContent=et;ex.classList.toggle('msg',!!msg||!!S.sel);
  $('#entry').textContent=fmtBuf();if(S.tab==='eq')renderEq();
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
@@ -1063,12 +1063,17 @@ document.addEventListener('click',e=>{
  else if(b.id==='ovx')$('#ov').classList.remove('on');
 });
 ['sMode:mode','sAng:drg','sFix:fix','sBeg:beg'].forEach(p=>{const [i,k]=p.split(':');$('#'+i).addEventListener('click',()=>{buzz();press(k)})});
-$('#stack').addEventListener('click',e=>{const l=e.target.closest('.lv');if(!l)return;const n=+l.dataset.l;if(n<=S.stack.length){commit();S.sel=S.sel===n?0:n;msg='';render()}});
+function copyText(t){let ok=false;try{if(window.DVA&&DVA.copy){DVA.copy(t);ok=true}}catch(e){}
+ if(!ok){try{navigator.clipboard.writeText(t);ok=true}catch(e){}}
+ if(!ok){try{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e){}}
+ return ok}
+$('#stack').addEventListener('click',e=>{const l=e.target.closest('.lv');if(!l)return;const n=+l.dataset.l;if(n<=S.stack.length){commit();
+ if(S.sel===n){const t=fmt(S.stack[S.stack.length-n]);msg=copyText(t)?'Copiado: '+t+' (cole no WhatsApp etc.)':'Não foi possível copiar';S.sel=0;buzz()}else{S.sel=n;msg=''}render()}});
 $('#eqvars').addEventListener('click',e=>{if(e.target.closest('#openLib')){$('#lib').classList.add('on');renderLib();return}if(e.target.closest('#openHist')){openHist();return}const t=e.target.closest('[data-ev]');if(t)press('eq'+t.dataset.ev)});
 $('#unit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='unitx'){$('#unit').classList.remove('on');return}
  if(b.dataset.ucat!==undefined){S.uc={cat:+b.dataset.ucat,from:0,v23:1};const us=UN[S.uc.cat][1];const d=us.findIndex(u=>u[1]===1);S.uc.from=d<0?0:d;renderUnit();save();return}
- if(b.dataset.uv){const v=parseFloat(b.dataset.uv);if(Number.isFinite(v)){buzz();undo.push(JSON.stringify(state()));useVal(v);msg=b.querySelector('span').textContent+' enviado à pilha';render();b.classList.add('ucur');setTimeout(()=>renderUnit(),250)}}
+ if(b.dataset.uv){const v=parseFloat(b.dataset.uv);if(Number.isFinite(v)){buzz();undo.push(JSON.stringify(state()));useVal(v);const ct=b.querySelector('b').textContent+' '+b.querySelector('span').textContent.replace(/ \(.*\)$/,'');msg=(copyText(ct)?'Copiado e enviado à pilha: ':'Enviado à pilha: ')+ct;render();b.classList.add('ucur');setTimeout(()=>renderUnit(),250)}}
 });
 $('#uval').addEventListener('input',renderUnit);
 $('#ufrom').addEventListener('change',e=>{S.uc.from=+e.target.value;renderUnit();save()});

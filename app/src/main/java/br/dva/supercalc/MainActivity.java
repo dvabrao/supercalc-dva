@@ -65,8 +65,19 @@ public class MainActivity extends Activity {
         if (b != null) web.restoreState(b); else web.loadUrl(HOST + "index.html");
     }
 
-    /** Ponte JS → Android: vibração curta com intensidade. */
+    /** Ponte JS → Android: vibração curta com intensidade e cópia para a área de transferência. */
     private class Bridge {
+        @JavascriptInterface
+        public void copy(String text) {
+            runOnUiThread(() -> {
+                try {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Supercalc DVA", text));
+                    if (Build.VERSION.SDK_INT < 33) Toast.makeText(MainActivity.this, "Copiado: " + text, Toast.LENGTH_SHORT).show();
+                } catch (Exception ignored) { }
+            });
+        }
+
         private Vibrator vib;
         @JavascriptInterface
         public void vibrate(int ms, int amp) {
