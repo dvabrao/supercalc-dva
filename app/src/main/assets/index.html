@@ -183,6 +183,7 @@ button{font:inherit;cursor:pointer}
 #libBody{flex:1;min-height:0;overflow-y:auto}
 #unit>div,#pick>div{width:min(560px,100%);display:flex;flex-direction:column;overflow:hidden;max-height:88dvh}
 #unit>div{height:88dvh}#pickBody{overflow-y:auto;min-height:0}
+#uhint b{color:#8ff0de}#uhint .lad{display:block;margin-top:4px;color:#ffd166;font:15px 'Share Tech Mono',monospace}
 #unit .lcat button{border-color:#12b39a;color:#8ff0de}#unit .lcat button.on{background:#12b39a;color:#04201b}
 .urow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}
 .urow input,.urow select{height:48px;border-radius:10px;border:2px solid #12b39a;background:#14161c;color:#fff;font:20px 'Share Tech Mono',monospace;padding:0 10px;min-width:0}
@@ -244,7 +245,7 @@ button{font:inherit;cursor:pointer}
  <div class="lcat" id="ucat"></div>
  <div class="urow"><input id="uval" inputmode="decimal" autocomplete="off" aria-label="Valor"><select id="ufrom" aria-label="Unidade de origem"></select></div>
  <div id="ulist" class="ulist"></div>
- <p class="v">Toque num resultado para mandá-lo à pilha.</p>
+ <p class="v" id="uhint"></p>
  <div class="act"><button id="unitx">Fechar</button></div>
 </div></div>
 <div id="pick" role="dialog" aria-modal="true"><div>
@@ -266,7 +267,7 @@ button{font:inherit;cursor:pointer}
 </div></div>
 <div id="ov" role="dialog" aria-modal="true"><div>
  <h2>Supercalculadora DVA</h2>
- <p>Versão 2.2 · DVABRAO SERVIÇOS LTDA</p>
+ <p>Versão 2.3 · DVABRAO SERVIÇOS LTDA</p>
  <h3>Modos de cálculo</h3>
  <ul>
   <li><b>RPN</b> (tecla RPN/ALG): digite, ENTER, digite e opere. ENTER sem número duplica o valor.</li>
@@ -294,7 +295,7 @@ button{font:inherit;cursor:pointer}
  <h3>Notação científica</h3>
  <ul><li>Para digitar: 1,35 EEX 3 = 1,35 ×10³. EEX ± faz expoente negativo.</li><li>Para mostrar: a tecla FIX passa por AUTO, FIX 0, 2, 4, 6, 9, SCI (1,35 ×10³) e ENG (expoente múltiplo de 3, como 12,5 ×10³).</li></ul>
  <h3>Conversor de unidades (UNID)</h3>
- <ul><li>21 categorias: comprimento, área, volume, massa, tempo, velocidade, aceleração, força, pressão, energia, potência, temperatura, ângulo, declividade, vazão, densidade, momento, consumo, frequência, dados e iluminância. Começa com o número do nível 1 da pilha; toque num resultado para mandá-lo à pilha.</li></ul>
+ <ul><li>Escola: comprimento, área e volume no sistema métrico (km, hm, dam, m, dm, cm, mm), com a escada ×10, ×100 e ×1.000 e os números sempre por extenso, sem notação científica.</li><li>Mais 21 categorias: comprimento, área, volume, massa, tempo, velocidade, aceleração, força, pressão, energia, potência, temperatura, ângulo, declividade, vazão, densidade, momento, consumo, frequência, dados e iluminância. Começa com o número do nível 1 da pilha; toque num resultado para mandá-lo à pilha.</li></ul>
  <h3>Fórmulas</h3>
  <ul><li>Em Minhas fórmulas você cria as suas (ex.: V = π*r^2*h) e elas ficam salvas no aparelho. O Histórico (na aba EQ) guarda as últimas 30 equações usadas.</li><li>Na aba EQ, toque em Fórmulas: mais de 80 fórmulas do ensino médio (cinemática, dinâmica, energia, estática e fluidos, elétrica, ondas e calor, trigonometria, geometria e matemática). Preencha os valores, toque na variável que quer descobrir (?) e em Calcular. O resultado vai para a pilha.</li></ul>
  <h3>Editor de equações (EQ)</h3>
@@ -306,7 +307,7 @@ button{font:inherit;cursor:pointer}
 
 <script>
 {
-const $=s=>document.querySelector(s), LS='dva-supercalc-v1', VER='2.2';
+const $=s=>document.querySelector(s), LS='dva-supercalc-v1', VER='2.3';
 const SCI=[['SIN','sin','ASIN','asin'],['COS','cos','ACOS','acos'],['TAN','tan','ATAN','atan'],['LN','ln','eˣ','exp'],['LOG','log','10ˣ','tenx'],['x²','sq','√x','sqrt'],['yˣ','pow','ˣ√y','root'],['1/x','inv','n!','fact'],['π','pi','e','ec'],['⇧','shift']];
 const FIN=[['n','n','12×','x12'],['i','i','12÷','d12'],['PV','pv','CF₀','cf0'],['PMT','pmt','CFⱼ','cfj'],['FV','fv','Nⱼ','nj'],['%T','pctt','NPV','npv'],['Δ%','pctd','IRR','irr'],['%','pct','AMORT','amort'],['END','beg','CLR FIN','clrfin'],['⇧','shift']];
 const STK=[['DEL LIN','sdel'],['LIMPAR','sclr'],['X | XY','scol'],['ŷ','yhat'],['x̂','xhat']];
@@ -322,7 +323,7 @@ $('#gMem').innerHTML=MEMA.map(([l,a])=>`<button class="k me" data-ma="${a}">${l}
 $('#mems').innerHTML=Array.from({length:10},(_,i)=>`<button data-m="${i}"><i>M${i+1}</i><span></span></button>`).join('');
 $('#gUt').querySelector('[data-k=clr]').className='k cl';{const c=document.querySelector('#pad [data-k=chs]');c.classList.add('dual');c.dataset.s='abs';c.innerHTML='<small>|x|</small><span>±</span>'}
 
-const S={stack:[],buf:null,exp:null,tok:[],rpn:true,deg:true,fix:-1,mem:Array(10).fill(0),act:'RCL',tab:'sci',fin:{n:0,i:0,pv:0,pmt:0,fv:0,beg:false,cf:[]},st:{rows:[{x:null,y:null}],r:0,c:0,one:true},sel:0,last:'',eq:{p:[],c:0},vars:{x:0,y:0},eqEdit:null,lastx:0,fixPrev:-1,myf:[],hist:[],uc:{cat:0,from:2},cfg:{sober:false,vib:1,snd:false,mixed:true}};
+const S={stack:[],buf:null,exp:null,tok:[],rpn:true,deg:true,fix:-1,mem:Array(10).fill(0),act:'RCL',tab:'sci',fin:{n:0,i:0,pv:0,pmt:0,fv:0,beg:false,cf:[]},st:{rows:[{x:null,y:null}],r:0,c:0,one:true},sel:0,last:'',eq:{p:[],c:0},vars:{x:0,y:0},eqEdit:null,lastx:0,fixPrev:-1,myf:[],hist:[],uc:{cat:0,from:3,v23:1},cfg:{sober:false,vib:1,snd:false,mixed:true}};
 let msg='',fresh=false,undo=[],shift=false;
 const OPS=['+','−','×','÷','^','√'];
 const FIXES=[-1,0,2,4,6,9,100,101,102];
@@ -833,6 +834,9 @@ function libCalc(){
 
 /* ---------- conversor de unidades ---------- */
 const UN=[
+['Escola · comprimento',[['km',1e3],['hm',1e2],['dam',1e1],['m',1],['dm',1e-1],['cm',1e-2],['mm',1e-3]],{step:'10'}],
+['Escola · área',[['km²',1e6],['hm²',1e4],['dam²',1e2],['m²',1],['dm²',1e-2],['cm²',1e-4],['mm²',1e-6]],{step:'100'}],
+['Escola · volume',[['km³',1e9],['hm³',1e6],['dam³',1e3],['m³',1],['dm³',1e-3],['cm³',1e-6],['mm³',1e-9]],{step:'1.000'}],
 ['Comprimento',[['mm',1e-3],['cm',1e-2],['m',1],['km',1e3],['µm',1e-6],['pol (in)',0.0254],['pé (ft)',0.3048],['jarda',0.9144],['milha',1609.344],['milha náutica',1852],['estaca (20 m)',20],['braça',2.2]]],
 ['Área',[['mm²',1e-6],['cm²',1e-4],['m²',1],['km²',1e6],['hectare',1e4],['alqueire paulista',24200],['alqueire mineiro',48400],['pol²',6.4516e-4],['pé²',0.09290304],['acre',4046.8564224]]],
 ['Volume',[['mL',1e-6],['L',1e-3],['m³',1],['cm³',1e-6],['dm³',1e-3],['galão (EUA)',3.785411784e-3],['galão (RU)',4.54609e-3],['pé³',0.028316846592],['pol³',1.6387064e-5],['barril de petróleo',0.158987294928],['xícara (240 mL)',2.4e-4],['colher de sopa (15 mL)',1.5e-5]]],
@@ -855,20 +859,30 @@ const UN=[
 ['Dados',[['bit',1/8],['byte',1],['KB',1e3],['MB',1e6],['GB',1e9],['TB',1e12],['KiB',1024],['MiB',1048576],['GiB',1073741824]]],
 ['Iluminância e outros',[['lux',1],['lm/m²',1],['foot-candle',10.7639104]]]
 ];
+// número exato em decimal (sem notação científica), para a escola
+function fmtDec(v){
+ if(!Number.isFinite(v))return '—';if(v===0)return '0';
+ const neg=v<0;let [m,e]=Math.abs(v).toPrecision(12).split('e');e=+(e||0);
+ let [ip,fp='']=m.split('.');fp=fp.replace(/0+$/,'');let dg=ip+fp,pt=ip.length+e;
+ if(pt<=0){ip='0';fp='0'.repeat(-pt)+dg}else if(pt>=dg.length){ip=dg+'0'.repeat(pt-dg.length);fp=''}else{ip=dg.slice(0,pt);fp=dg.slice(pt)}
+ ip=ip.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');fp=fp.replace(/0+$/,'');
+ return (neg?'-':'')+ip+(fp?','+fp:'');
+}
 const toBase=(u,v)=>typeof u[1]==='function'?u[1](v):v*u[1];
 const fromBase=(u,b)=>typeof u[1]==='function'?u[2](b):b/u[1];
 function renderUnit(){
- const uc=S.uc,[cn,us]=UN[uc.cat];
+ const uc=S.uc,[cn,us,opt]=UN[uc.cat],school=!!(opt&&opt.step);
+ $('#uhint').innerHTML=school?`Escada do sistema métrico: cada degrau vale <b>×${opt.step}</b> (descendo) ou <b>÷${opt.step}</b> (subindo).<span class="lad">${us.map(u=>u[0]).join(' › ')}</span>`:'Toque num resultado para mandá-lo à pilha.';
  $('#ucat').innerHTML=UN.map(([c],i)=>`<button data-ucat="${i}" class="${i===uc.cat?'on':''}">${c}</button>`).join('');
  const on=$('#ucat .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
  $('#ufrom').innerHTML=us.map(([n],i)=>`<option value="${i}" ${i===uc.from?'selected':''}>${n}</option>`).join('');
  const v=parseFloat(($('#uval').value||'').trim().replace(/\./g,'').replace(',','.'));
  if(!Number.isFinite(v)){$('#ulist').innerHTML='<p class="v">Digite um valor.</p>';return}
  const b=toBase(us[uc.from],v);
- $('#ulist').innerHTML=us.map((u,i)=>{const r=fromBase(u,b);return `<button data-uv="${Number.isFinite(r)?r:''}" class="${i===uc.from?'ucur':''}"><b>${Number.isFinite(r)?fmtS(clean(r)):'—'}</b><span>${u[0]}</span></button>`}).join('');
+ $('#ulist').innerHTML=us.map((u,i)=>{const r=fromBase(u,b);return `<button data-uv="${Number.isFinite(r)?r:''}" class="${i===uc.from?'ucur':''}"><b>${Number.isFinite(r)?(school?fmtDec(r):fmtS(clean(r))):'—'}</b><span>${u[0]}</span></button>`}).join('');
 }
 function openUnit(){
- if(!S.uc)S.uc={cat:0,from:2};
+ if(!S.uc)S.uc={cat:0,from:3,v23:1};
  const x=hasE()?eVal():top();$('#uval').value=Number.isFinite(x)?clean(x).toLocaleString('pt-BR',{maximumFractionDigits:12,useGrouping:false}):'1';
  $('#unit').classList.add('on');renderUnit();
 }
@@ -1003,7 +1017,7 @@ function renderSt(){
 }
 const persist=()=>({...state(),rpn:S.rpn,deg:S.deg,fix:S.fix,tab:S.tab,cfg:S.cfg,lastx:S.lastx,fixPrev:S.fixPrev,myf:S.myf,hist:S.hist,uc:S.uc});
 function save(){try{localStorage.setItem(LS,JSON.stringify(persist()))}catch(e){}}
-function load(d){if(!d||!Array.isArray(d.stack))return;Object.assign(S,d);S.stack=S.stack.map(v=>v===null?0:v);S.mem=(S.mem||[]).map(v=>v===null?0:v);while(S.mem.length<10)S.mem.push(0);S.sel=0;S.eqEdit=null;if(!S.eq||!Array.isArray(S.eq.p))S.eq={p:[],c:0};if(!S.vars)S.vars={x:0,y:0};S.cfg={sober:false,vib:1,snd:false,mixed:true,...(d.cfg||{})};if(typeof S.lastx!=='number')S.lastx=0;if(!Array.isArray(S.myf))S.myf=[];if(!Array.isArray(S.hist))S.hist=[];if(!S.uc||!UN[S.uc.cat])S.uc={cat:0,from:2}}
+function load(d){if(!d||!Array.isArray(d.stack))return;Object.assign(S,d);S.stack=S.stack.map(v=>v===null?0:v);S.mem=(S.mem||[]).map(v=>v===null?0:v);while(S.mem.length<10)S.mem.push(0);S.sel=0;S.eqEdit=null;if(!S.eq||!Array.isArray(S.eq.p))S.eq={p:[],c:0};if(!S.vars)S.vars={x:0,y:0};S.cfg={sober:false,vib:1,snd:false,mixed:true,...(d.cfg||{})};if(typeof S.lastx!=='number')S.lastx=0;if(!Array.isArray(S.myf))S.myf=[];if(!Array.isArray(S.hist))S.hist=[];if(S.uc&&!S.uc.v23){S.uc={cat:Math.min(S.uc.cat+3,UN.length-1),from:S.uc.from,v23:1}}if(!S.uc||!UN[S.uc.cat])S.uc={cat:0,from:3,v23:1}}
 
 /* ---------- eventos ---------- */
 let AC=null;
@@ -1053,7 +1067,7 @@ $('#stack').addEventListener('click',e=>{const l=e.target.closest('.lv');if(!l)r
 $('#eqvars').addEventListener('click',e=>{if(e.target.closest('#openLib')){$('#lib').classList.add('on');renderLib();return}if(e.target.closest('#openHist')){openHist();return}const t=e.target.closest('[data-ev]');if(t)press('eq'+t.dataset.ev)});
 $('#unit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='unitx'){$('#unit').classList.remove('on');return}
- if(b.dataset.ucat!==undefined){S.uc={cat:+b.dataset.ucat,from:0};const us=UN[S.uc.cat][1];const d=us.findIndex(u=>u[1]===1);S.uc.from=d<0?0:d;renderUnit();save();return}
+ if(b.dataset.ucat!==undefined){S.uc={cat:+b.dataset.ucat,from:0,v23:1};const us=UN[S.uc.cat][1];const d=us.findIndex(u=>u[1]===1);S.uc.from=d<0?0:d;renderUnit();save();return}
  if(b.dataset.uv){const v=parseFloat(b.dataset.uv);if(Number.isFinite(v)){buzz();undo.push(JSON.stringify(state()));useVal(v);msg=b.querySelector('span').textContent+' enviado à pilha';render();b.classList.add('ucur');setTimeout(()=>renderUnit(),250)}}
 });
 $('#uval').addEventListener('input',renderUnit);
